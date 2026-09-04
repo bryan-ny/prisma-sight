@@ -22,7 +22,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { supabase } from "@/integrations/supabase/client";
+import { dbClient } from "@/integrations/mysql/client";
 import { PageShell, Panel, SeverityPill } from "@/components/prisma/PageShell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,22 +58,21 @@ type AnalysisRow = {
 };
 
 function DashboardPage() {
+  const { user } = Route.useRouteContext();
+
   const {
     data: analyses,
     isLoading,
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["dashboard-analyses"],
+    queryKey: ["dashboard-analyses", user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("analyses")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return (data ?? []) as unknown as AnalysisRow[];
+      if (!user?.id) return [] as AnalysisRow[];
+      const data = await dbClient.analyses.list(user.id);
+      return data as unknown as AnalysisRow[];
     },
+    staleTime: 1000 * 60 * 2,
   });
 
   // Cálculo de métricas dinâmicas com base nas análises do tenant
@@ -83,6 +82,7 @@ function DashboardPage() {
   const latestAnalysis = analyses && analyses.length > 0 ? analyses[0] : null;
 
   // Score de conformidade médio ou último score
+
   const complianceScore = latestAnalysis
     ? latestAnalysis.compliance_score
     : analyses && analyses.length > 0

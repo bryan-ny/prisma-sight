@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { supabase } from "@/integrations/supabase/client";
+import { dbClient } from "@/integrations/mysql/client";
 import { formatCnpj, isValidCnpj, translateAuthError } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,15 +74,15 @@ function AuthPage() {
   const [recoverySent, setRecoverySent] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        navigate({ to: "/_authenticated/dashboard", replace: true });
+    dbClient.auth.getSession().then(({ data }) => {
+      if (data?.session) {
+        navigate({ to: "/dashboard", replace: true });
       }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: sub } = dbClient.auth.onAuthStateChange((event, session) => {
       if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        navigate({ to: "/_authenticated/dashboard", replace: true });
+        navigate({ to: "/dashboard", replace: true });
       }
     });
 
@@ -115,7 +115,7 @@ function AuthPage() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { error } = await dbClient.auth.signInWithPassword({
         email: loginEmail.trim(),
         password: loginPassword,
       });
@@ -123,7 +123,7 @@ function AuthPage() {
       if (error) throw error;
 
       toast.success("Acesso autorizado ao PRISMA ONE.");
-      navigate({ to: "/_authenticated/dashboard", replace: true });
+      navigate({ to: "/dashboard", replace: true });
     } catch (error) {
       toast.error(translateAuthError(error));
     } finally {
@@ -168,47 +168,25 @@ function AuthPage() {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await dbClient.auth.signUp({
         email: signupEmail.trim(),
         password: signupPassword,
         options: {
-          emailRedirectTo: `${window.location.origin}/_authenticated/dashboard`,
           data: {
             company_name: companyName.trim(),
             cnpj: cnpj.trim() || null,
-            sector,
+            sector: sector || null,
           },
         },
       });
 
       if (error) throw error;
 
-      if (data.user) {
-        // Garantir que a tabela profiles tenha as informações atualizadas
-        try {
-          await supabase
-            .from("profiles")
-            .upsert({
-              id: data.user.id,
-              company_name: companyName.trim(),
-              cnpj: cnpj.trim() || null,
-              sector,
-              updated_at: new Date().toISOString(),
-            });
-        } catch (err) {
-          // Silently fail on profile update
-          console.error("Erro ao atualizar perfil:", err);
-        }
-      }
-
-      if (data.session) {
+      if (data?.session) {
         toast.success("Empresa cadastrada com sucesso! Bem-vindo ao PRISMA ONE.");
-        navigate({ to: "/_authenticated/dashboard", replace: true });
+        navigate({ to: "/dashboard", replace: true });
       } else {
-        toast.success(
-          "Cadastro realizado! Enviamos um e-mail de confirmação para ativar sua conta.",
-          { duration: 6000 },
-        );
+        toast.success("Empresa cadastrada com sucesso! Bem-vindo ao PRISMA ONE.");
         setTab("login");
       }
     } catch (error) {
@@ -217,6 +195,7 @@ function AuthPage() {
       setLoading(false);
     }
   }
+
 
   async function handlePasswordRecovery(e: React.FormEvent) {
     e.preventDefault();
@@ -229,14 +208,12 @@ function AuthPage() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(recoveryEmail.trim(), {
-        redirectTo: `${window.location.origin}/auth`,
-      });
+      const { error } = await dbClient.auth.resetPasswordForEmail(recoveryEmail.trim());
 
       if (error) throw error;
 
       setRecoverySent(true);
-      toast.success("E-mail de recuperação enviado! Verifique sua caixa de entrada.");
+      toast.success("Instruções de recuperação enviadas com sucesso!");
     } catch (error) {
       toast.error(translateAuthError(error));
     } finally {
@@ -248,11 +225,8 @@ function AuthPage() {
     if (loading) return;
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { error } = await dbClient.auth.signInWithOAuth({
         provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/_authenticated/dashboard`,
-        },
       });
       if (error) throw error;
     } catch (error) {
@@ -260,6 +234,7 @@ function AuthPage() {
       setLoading(false);
     }
   }
+
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">

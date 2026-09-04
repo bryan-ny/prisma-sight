@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { supabase } from "@/integrations/supabase/client";
+import { dbClient } from "@/integrations/mysql/client";
 import { PageShell, Panel, SeverityPill } from "@/components/prisma/PageShell";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -73,7 +73,7 @@ type AnalysisRow = {
 
 function AnalisePage() {
   const queryClient = useQueryClient();
-  const [source, setSource] = useState(sources[0]);
+  const [source, setSource] = useState<string>(sources[0] || "");
   const [scope, setScope] = useState("completo");
   const [progress, setProgress] = useState(0);
   const [step, setStep] = useState(0);
@@ -91,38 +91,34 @@ function AnalisePage() {
   const history = useQuery({
     queryKey: ["analyses"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("analyses")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(10);
-      if (error) throw error;
-      return (data ?? []) as unknown as AnalysisRow[];
+      const { data } = await dbClient.auth.getUser();
+      if (!data.user?.id) return [] as AnalysisRow[];
+      const rows = await dbClient.analyses.list(data.user.id, 10);
+      return rows as unknown as AnalysisRow[];
     },
   });
 
   const save = useMutation({
     mutationFn: async (payload: SimulationResult) => {
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData } = await dbClient.auth.getUser();
       const userId = userData.user?.id;
       if (!userId) throw new Error("Sessão expirada. Por favor, faça login novamente.");
 
-      const { error } = await supabase.from("analyses").insert({
-        user_id: userId,
+      await dbClient.analyses.create({
+        userId,
         source: payload.source,
         scope: payload.scope,
         status: "concluida",
         records_scanned: payload.recordsScanned,
         compliance_score: payload.complianceScore,
         risks_found: payload.findings.length,
-        findings: payload.findings as unknown as never,
+        findings: payload.findings,
       });
-      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["analyses"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-analyses"] });
-      toast.success("Varredura concluída e persistida com sucesso!");
+      toast.success("Varredura concluída e persistida com sucesso no MySQL!");
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao registrar varredura."),
   });
@@ -140,7 +136,7 @@ function AnalisePage() {
         setStep(Math.min(steps.length - 1, Math.floor((next / 100) * steps.length)));
         if (next >= 100) {
           if (timer.current) clearInterval(timer.current);
-          const simulated = runSimulation(source, scope);
+          const simulated = runSimulation(source || "CRM Comercial", scope);
           setResult(simulated);
           setRunning(false);
           save.mutate(simulated);
@@ -149,6 +145,7 @@ function AnalisePage() {
       });
     }, 280);
   }
+
 
   return (
     <PageShell
@@ -288,11 +285,11 @@ function AnalisePage() {
         </Panel>
       </div>
 
-      {/* History Table from Supabase */}
+      {/* History Table from MySQL */}
       <Panel
         className="mt-6 text-left"
         title="Histórico de Varreduras da Empresa"
-        description="Registros persistidos no banco de dados isolado do seu tenant."
+        description="Registros persistidos no banco de dados MySQL isolado do seu tenant."
       >
         {history.isLoading ? (
           <p className="text-xs text-muted-foreground py-6 text-center">

@@ -56,7 +56,7 @@ export function isValidCnpj(cnpj: string): boolean {
 }
 
 /**
- * Traduz mensagens técnicas de erro do Supabase para português amigável
+ * Traduz mensagens técnicas de erro do MySQL e Autenticação para português amigável
  */
 export function translateAuthError(error: unknown): string {
   if (!error) return "Ocorreu um erro inesperado. Tente novamente.";
@@ -68,11 +68,20 @@ export function translateAuthError(error: unknown): string {
   if (message.includes("Email not confirmed")) {
     return "E-mail ainda não confirmado. Verifique a caixa de entrada da sua empresa.";
   }
-  if (message.includes("User already registered") || message.includes("already registered")) {
+  if (message.includes("User already registered") || message.includes("already registered") || message.includes("já está cadastrado")) {
     return "Este e-mail corporativo já está cadastrado no PRISMA ONE.";
   }
-  if (message.includes("Password should be at least")) {
+  if (message.includes("Password should be at least") || message.includes("mínimo 8")) {
     return "A senha deve ter no mínimo 8 caracteres.";
+  }
+  if (message.includes("ECONNREFUSED")) {
+    return "Não foi possível conectar ao servidor MySQL local (localhost:3306). Verifique se o serviço do MySQL está ativo.";
+  }
+  if (message.includes("ER_ACCESS_DENIED_ERROR")) {
+    return "Acesso negado ao MySQL. Verifique o usuário e senha configurados no arquivo .env.";
+  }
+  if (message.includes("ER_BAD_DB_ERROR")) {
+    return "Banco de dados 'prisma_sight' não encontrado no MySQL. Execute o script schema.sql ou verifique o .env.";
   }
   if (message.includes("rate limit") || message.includes("over_request_rate_limit")) {
     return "Muitas tentativas em sequência. Por favor, aguarde alguns minutos.";
@@ -82,3 +91,4 @@ export function translateAuthError(error: unknown): string {
   }
   return message || "Não foi possível completar a operação.";
 }
+

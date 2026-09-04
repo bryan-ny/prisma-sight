@@ -14,13 +14,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { dbClient } from "@/integrations/mysql/client";
 import { alerts } from "@/lib/prisma-data";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const { data, error } = await supabase.auth.getUser();
+    const { data, error } = await dbClient.auth.getUser();
     if (error || !data.user) {
       throw redirect({ to: "/auth", replace: true });
     }
@@ -35,13 +35,12 @@ function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
   const [helpOpen, setHelpOpen] = useState(false);
 
-  // Buscar perfil da empresa no Supabase
+  // Buscar perfil da empresa no MySQL
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
-      const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      return data;
+      return await dbClient.profiles.get(user.id);
     },
     staleTime: 1000 * 60 * 5,
   });
@@ -56,10 +55,11 @@ function AuthenticatedLayout() {
   const pendingAlerts = alerts.filter((a) => a.status === "pendente");
 
   async function handleSignOut() {
-    await supabase.auth.signOut();
+    await dbClient.auth.signOut();
     queryClient.clear();
     navigate({ to: "/auth", replace: true });
   }
+
 
   return (
     <SidebarProvider>
@@ -98,7 +98,7 @@ function AuthenticatedLayout() {
                       Alertas Recentes ({pendingAlerts.length})
                     </p>
                     <Link
-                      to="/_authenticated/alertas"
+                      to="/alertas"
                       className="text-xs font-medium text-primary hover:underline"
                     >
                       Ver todos

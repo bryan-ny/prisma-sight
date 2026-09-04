@@ -47,28 +47,29 @@ type NavItem = {
 };
 
 const mainItems: NavItem[] = [
-  { title: "Visão Geral", url: "/_authenticated/dashboard", icon: Home },
-  { title: "Monitoramento", url: "/_authenticated/monitoramento", icon: Monitor },
-  { title: "Alertas e Riscos", url: "/_authenticated/alertas", icon: Bell },
+  { title: "Visão Geral", url: "/dashboard", icon: Home },
+  { title: "Monitoramento", url: "/monitoramento", icon: Monitor },
+  { title: "Alertas e Riscos", url: "/alertas", icon: Bell },
 ];
 
 const complianceItems: NavItem[] = [
-  { title: "Conformidade LGPD", url: "/_authenticated/conformidade", icon: ShieldCheck },
-  { title: "Inventário de Dados", url: "/_authenticated/inventario", icon: Database },
-  { title: "Políticas de Privacidade", url: "/_authenticated/politicas", icon: ScrollText },
-  { title: "Plano de Ação", url: "/_authenticated/plano-acao", icon: ClipboardList },
+  { title: "Conformidade LGPD", url: "/conformidade", icon: ShieldCheck },
+  { title: "Inventário de Dados", url: "/analise", icon: Database },
+  { title: "Políticas de Privacidade", url: "/politicas", icon: ScrollText },
+  { title: "Plano de Ação", url: "/conformidade", icon: ClipboardList },
 ];
 
 const aiItems: NavItem[] = [
-  { title: "Auditoria de IA", url: "/_authenticated/auditoria-ia", icon: Bot },
-  { title: "Varredura & Análise", url: "/_authenticated/analise", icon: ScanSearch },
+  { title: "Auditoria de IA", url: "/auditoria-ia", icon: Bot },
+  { title: "Varredura & Análise", url: "/analise", icon: ScanSearch },
 ];
 
 const adminItems: NavItem[] = [
-  { title: "Relatórios", url: "/_authenticated/relatorios", icon: FileText },
-  { title: "Administração", url: "/_authenticated/administracao", icon: UserCog },
-  { title: "Configurações", url: "/_authenticated/configuracoes", icon: Settings },
+  { title: "Relatórios", url: "/relatorios", icon: FileText },
+  { title: "Administração", url: "/administracao", icon: UserCog },
+  { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
+
 
 function isActive(pathname: string, url: string): boolean {
   return pathname === url || pathname.startsWith(url + "/");
@@ -85,7 +86,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-sidebar-border bg-sidebar">
       <SidebarHeader className="px-3 py-5">
-        <Link to="/_authenticated/dashboard" className="flex items-center gap-3">
+        <Link to="/dashboard" className="flex items-center gap-3">
           <div
             className="flex size-10 shrink-0 items-center justify-center rounded-xl shadow-sm"
             style={{

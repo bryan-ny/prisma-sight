@@ -77,33 +77,52 @@ function Administrador() {
   };
 
   const handleDeleteUser = (userId: number) => {
-    setUsers(users.filter(u => u.id !== userId));
-    setSystemStats([
-      { ...systemStats[0], value: String(users.filter(u => u.id !== userId && u.status === "Ativo").length) },
-      ...systemStats.slice(1),
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+    setSystemStats((prev) => [
+      { label: prev[0]?.label || "Usuários Ativos", icon: prev[0]?.icon || Users, value: String(users.filter((u) => u.id !== userId && u.status === "Ativo").length) },
+      ...prev.slice(1),
     ]);
   };
 
   const handleSaveUser = () => {
     if (!editingUser) return;
-    
+
     if (isEditMode && editingUser.id) {
-      setUsers(users.map(u => u.id === editingUser.id ? { ...editingUser, lastAccess: u.lastAccess } : u));
+      const editId = editingUser.id;
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === editId
+            ? {
+                id: editId,
+                name: editingUser.name,
+                email: editingUser.email,
+                role: editingUser.role,
+                status: editingUser.status,
+                lastAccess: u.lastAccess,
+              }
+            : u,
+        ),
+      );
     } else {
+      const maxId = users.length > 0 ? Math.max(...users.map((u) => u.id)) : 0;
       const newUser = {
-        ...editingUser,
-        id: Math.max(...users.map(u => u.id)) + 1,
+        id: maxId + 1,
+        name: editingUser.name,
+        email: editingUser.email,
+        role: editingUser.role,
+        status: editingUser.status,
         lastAccess: "-",
       };
-      setUsers([...users, newUser]);
-      setSystemStats([
-        { ...systemStats[0], value: String(users.filter(u => u.status === "Ativo").length + 1) },
-        ...systemStats.slice(1),
+      setUsers((prev) => [...prev, newUser]);
+      setSystemStats((prev) => [
+        { label: prev[0]?.label || "Usuários Ativos", icon: prev[0]?.icon || Users, value: String(users.filter((u) => u.status === "Ativo").length + 1) },
+        ...prev.slice(1),
       ]);
     }
     setIsUserDialogOpen(false);
     setEditingUser(null);
   };
+
 
   return (
     <PageShell

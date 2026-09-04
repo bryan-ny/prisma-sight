@@ -27,7 +27,7 @@ import {
   Bell,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { dbClient } from "@/integrations/mysql/client";
 
 export const Route = createFileRoute("/")(({
   head: () => ({
@@ -56,8 +56,8 @@ export const Route = createFileRoute("/")(({
 
 function RootComponent() {
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
+    dbClient.auth.getSession().then(({ data }) => {
+      if (data?.session) {
         window.location.href = "/_authenticated/dashboard";
       }
     });
@@ -65,6 +65,7 @@ function RootComponent() {
 
   return <Landing />;
 }
+
 
 const problems = [
   {
