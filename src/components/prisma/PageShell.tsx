@@ -12,8 +12,8 @@ export function PageShell({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-5 py-6 md:px-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto w-full max-w-[1500px] px-5 py-6 md:px-8 animate-fade-in">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 animate-slide-left">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
@@ -39,7 +39,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`surface-card rounded-2xl border border-border p-5 ${className}`}>
+    <section className={`surface-card rounded-2xl border border-border p-5 transition-all duration-200 hover:shadow-md ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>

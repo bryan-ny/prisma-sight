@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute, Outlet, redirect, useNavigate, Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, HelpCircle, LogOut, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Bell, HelpCircle, LogOut, ShieldCheck } from "lucide-react";
 
 import { AppSidebar } from "@/components/prisma/AppSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -14,50 +13,66 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { dbClient } from "@/integrations/mysql/client";
 import { alerts } from "@/lib/prisma-data";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
-    const { data, error } = await dbClient.auth.getUser();
-    if (error || !data.user) {
-      throw redirect({ to: "/auth", replace: true });
+  beforeLoad: () => {
+    if (typeof window !== "undefined") {
+      const hasToken = Boolean(localStorage.getItem("prisma_sight_auth_token"));
+      const isLegacyAuth = localStorage.getItem("isAuthenticated") === "true";
+      const hasUser = Boolean(localStorage.getItem("prisma_sight_auth_user"));
+      if (!hasToken && !isLegacyAuth && !hasUser) {
+        throw redirect({ to: "/login", replace: true });
+      }
     }
-    return { user: data.user };
+    return {};
   },
   component: AuthenticatedLayout,
 });
 
 function AuthenticatedLayout() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { user } = Route.useRouteContext();
   const [helpOpen, setHelpOpen] = useState(false);
+  
+  const userCompany = typeof window !== "undefined"
+    ? (() => {
+        try {
+          const u = localStorage.getItem("prisma_sight_auth_user");
+          if (u) {
+            const parsed = JSON.parse(u);
+            if (parsed.user_metadata?.company_name) return parsed.user_metadata.company_name;
+          }
+        } catch {}
+        return localStorage.getItem("userCompany") || "Empresa Corporativa";
+      })()
+    : "Empresa Corporativa";
 
-  // Buscar perfil da empresa no MySQL
-  const { data: profile } = useQuery({
-    queryKey: ["profile", user?.id],
-    queryFn: async () => {
-      if (!user?.id) return null;
-      return await dbClient.profiles.get(user.id);
-    },
-    staleTime: 1000 * 60 * 5,
-  });
+  const userEmail = typeof window !== "undefined"
+    ? (() => {
+        try {
+          const u = localStorage.getItem("prisma_sight_auth_user");
+          if (u) {
+            const parsed = JSON.parse(u);
+            if (parsed.email) return parsed.email;
+          }
+        } catch {}
+        return localStorage.getItem("userEmail") || "dpo@empresa.com.br";
+      })()
+    : "dpo@empresa.com.br";
 
-  const company =
-    profile?.company_name ||
-    (user?.user_metadata?.["company_name"] as string | undefined) ||
-    user?.email?.split("@")[0] ||
-    "Empresa";
-
-  const initials = company.slice(0, 2).toUpperCase();
+  const initials = userCompany.slice(0, 2).toUpperCase();
   const pendingAlerts = alerts.filter((a) => a.status === "pendente");
 
-  async function handleSignOut() {
-    await dbClient.auth.signOut();
-    queryClient.clear();
-    navigate({ to: "/auth", replace: true });
+  function handleSignOut() {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("isAuthenticated");
+      localStorage.removeItem("userCompany");
+      localStorage.removeItem("userEmail");
+      localStorage.removeItem("prisma_sight_auth_token");
+      localStorage.removeItem("prisma_sight_auth_user");
+    }
+    navigate({ to: "/login", replace: true });
   }
 
 
@@ -155,7 +170,7 @@ function AuthenticatedLayout() {
                 </div>
                 <div className="hidden leading-tight sm:block text-left">
                   <p className="max-w-[160px] truncate text-xs font-semibold text-foreground">
-                    {company}
+                    {userCompany}
                   </p>
                   <p className="text-[10px] text-muted-foreground">Responsável LGPD / DPO</p>
                 </div>

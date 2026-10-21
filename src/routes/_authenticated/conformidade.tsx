@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
   AlertTriangle,
@@ -10,6 +11,7 @@ import {
   ArrowRight,
   ExternalLink,
   Check,
+  RefreshCw,
 } from "lucide-react";
 import {
   Area,
@@ -22,6 +24,7 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 
+import { dbClient } from "@/integrations/mysql/client";
 import { PageShell, Panel, SeverityPill } from "@/components/prisma/PageShell";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -160,12 +163,58 @@ const evolutionSeries = [
 ];
 
 function ConformidadePage() {
+  const queryClient = useQueryClient();
   const [selectedControl, setSelectedControl] = useState<Control | null>(null);
   const [reportModalOpen, setReportModalOpen] = useState(false);
 
-  const completedCount = controlsData.filter((c) => c.status === "concluido").length;
-  const inProgressCount = controlsData.filter((c) => c.status === "em_andamento").length;
-  const criticalCount = controlsData.filter((c) => c.status === "critico").length;
+  const { data: rawControls = [], isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["compliance-controls"],
+    queryFn: async () => {
+      const { data: authData } = await dbClient.auth.getUser();
+      const userId = authData.user?.id || "demo-tenant-fallback";
+      const rows = await dbClient.compliance.list(userId);
+      return rows;
+    },
+  });
+
+  const controls: Control[] = rawControls.length > 0
+    ? rawControls.map((r) => ({
+        id: r.code || r.id,
+        name: r.name,
+        category: r.category as any,
+        article: r.article,
+        progress: Number(r.progress || 0),
+        owner: r.owner,
+        status: r.status as any,
+        description: r.description || "Controle corporativo auditado conforme diretrizes da LGPD.",
+        risk: r.status === "concluido" ? "Baixo — Controle implementado e validado." : r.status === "critico" ? "Alto — Exige plano de ação urgente." : "Médio — Implementação parcial em monitoramento.",
+        action: r.status === "concluido" ? "Manter rotina de auditoria periódica." : "Executar adequação técnica e validar evidências.",
+      }))
+    : controlsData;
+
+  const updateProgressMutation = useMutation({
+    mutationFn: async ({ controlId, progress }: { controlId: string; progress: number }) => {
+      const { data: authData } = await dbClient.auth.getUser();
+      const userId = authData.user?.id || "demo-tenant-fallback";
+      await dbClient.compliance.updateProgress({ userId, controlId, progress });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["compliance-controls"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
+      toast.success("Progresso do controle atualizado no MySQL!");
+      if (selectedControl) {
+        setSelectedControl((prev) => prev ? { ...prev, progress: 100, status: "concluido" } : null);
+      }
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao atualizar controle."),
+  });
+
+  const completedCount = controls.filter((c) => c.status === "concluido").length;
+  const inProgressCount = controls.filter((c) => c.status === "em_andamento").length;
+  const criticalCount = controls.filter((c) => c.status === "critico").length;
+  const overallScore = controls.length > 0
+    ? Math.round(controls.reduce((acc, c) => acc + c.progress, 0) / controls.length)
+    : 98;
 
   const handleDownloadReport = () => {
     toast.success("Relatório de Conformidade LGPD emitido com sucesso em formato PDF!");
@@ -188,9 +237,9 @@ function ConformidadePage() {
           <p className="text-xs text-muted-foreground uppercase font-medium">
             Índice Geral de Adequação
           </p>
-          <p className="mt-2 text-3xl font-bold text-success">98%</p>
+          <p className="mt-2 text-3xl font-bold text-success">{overallScore}%</p>
           <p className="mt-1 text-xs text-muted-foreground">Classificação: Alto Padrão</p>
-          <Progress value={98} className="mt-3 h-2" />
+          <Progress value={overallScore} className="mt-3 h-2" />
         </Panel>
 
         <Panel className="text-center">
@@ -200,7 +249,7 @@ function ConformidadePage() {
           <p className="mt-2 text-3xl font-bold text-foreground">
             {completedCount}{" "}
             <span className="text-sm font-normal text-muted-foreground">
-              / {controlsData.length}
+              / {controls.length}
             </span>
           </p>
           <p className="mt-1 text-xs text-success font-medium">Auditados e em conformidade</p>
@@ -281,7 +330,7 @@ function ConformidadePage() {
           description="Clique em qualquer controle para visualizar os detalhes legais e a ação recomendada."
         >
           <div className="space-y-3">
-            {controlsData.map((control) => (
+            {controls.map((control) => (
               <div
                 key={control.id}
                 onClick={() => setSelectedControl(control)}
@@ -360,8 +409,19 @@ function ConformidadePage() {
             </div>
           )}
 
-          <DialogFooter>
-            <Button onClick={() => setSelectedControl(null)}>Fechar</Button>
+          <DialogFooter className="gap-2 sm:justify-between">
+            {selectedControl && selectedControl.progress < 100 && (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => updateProgressMutation.mutate({ controlId: selectedControl.id, progress: 100 })}
+                disabled={updateProgressMutation.isPending}
+                className="gap-1.5"
+              >
+                <Check className="size-3.5" /> Marcar 100% Conforme
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => setSelectedControl(null)}>Fechar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

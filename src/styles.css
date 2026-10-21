@@ -158,3 +158,214 @@
     linear-gradient(to bottom, oklch(0.51 0.19 268 / 6%) 1px, transparent 1px);
   background-size: 56px 56px;
 }
+
+/* ==============================================================================
+   Animações de Entrada Corporativas (Executive Micro-Animations)
+   ============================================================================== */
+
+@keyframes enterFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes enterFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes enterScaleUp {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes enterSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: enterFadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: enterFadeIn 0.35s ease-out both;
+}
+
+.animate-scale-in {
+  animation: enterScaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-left {
+  animation: enterSlideLeft 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.delay-75 {
+  animation-delay: 75ms;
+}
+
+.delay-100 {
+  animation-delay: 100ms;
+}
+
+.delay-150 {
+  animation-delay: 150ms;
+}
+
+.delay-200 {
+  animation-delay: 200ms;
+}
+
+.delay-250 {
+  animation-delay: 250ms;
+}
+
+.delay-300 {
+  animation-delay: 300ms;
+}
+
+.delay-400 {
+  animation-delay: 400ms;
+}
+
+/* ==============================================================================
+   Efeitos Especiais Corporativos (Cyber Command Center FX)
+   ============================================================================== */
+
+@keyframes radarPing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes lightSheen {
+  0% {
+    transform: translateX(-100%) skewX(-15deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-15deg);
+  }
+}
+
+@keyframes breathingGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px -3px color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 25px 2px color-mix(in oklab, var(--primary) 65%, transparent);
+  }
+}
+
+@keyframes dangerPulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px -3px color-mix(in oklab, var(--destructive) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 28px 4px color-mix(in oklab, var(--destructive) 75%, transparent);
+  }
+}
+
+.fx-radar-ping {
+  position: relative;
+}
+.fx-radar-ping::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.fx-card-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fx-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -12px color-mix(in oklab, var(--primary) 20%, transparent),
+              0 2px 6px -1px color-mix(in oklab, var(--primary) 10%, transparent);
+}
+.fx-card-interactive::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(1 0 0 / 12%) 50%,
+    transparent 100%
+  );
+  transform: translateX(-150%) skewX(-20deg);
+  transition: transform 0.8s ease;
+  pointer-events: none;
+}
+.fx-card-interactive:hover::after {
+  transform: translateX(350%) skewX(-20deg);
+}
+
+.fx-glow-primary {
+  animation: breathingGlow 3s ease-in-out infinite;
+}
+
+.fx-glow-danger {
+  animation: dangerPulseGlow 2.5s ease-in-out infinite;
+}
+
+.fx-cyber-mesh {
+  position: relative;
+}
+.fx-cyber-mesh::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 350px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklab, var(--primary) 12%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 3%, transparent) 50%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+

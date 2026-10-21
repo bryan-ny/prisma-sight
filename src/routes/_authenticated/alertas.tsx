@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Check,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { dbClient } from "@/integrations/mysql/client";
 import { PageShell, Panel, SeverityPill } from "@/components/prisma/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -134,11 +136,39 @@ const initialAlerts: RiskItem[] = [
 ];
 
 function AlertasPage() {
-  const [alertList, setAlertList] = useState<RiskItem[]>(initialAlerts);
+  const queryClient = useQueryClient();
   const [selectedAlert, setSelectedAlert] = useState<RiskItem | null>(null);
   const [severityFilter, setSeverityFilter] = useState<string>("todos");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [searchQuery, setSearchQuery] = useState("");
+
+  const { data: rawAlerts = [], isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["risks", severityFilter, statusFilter],
+    queryFn: async () => {
+      const { data: authData } = await dbClient.auth.getUser();
+      const userId = authData.user?.id || "demo-tenant-fallback";
+      const rows = await dbClient.risks.list({
+        userId,
+        status: statusFilter,
+        severity: severityFilter,
+      });
+      return rows;
+    },
+  });
+
+  const alertList: RiskItem[] = (rawAlerts.length > 0 ? rawAlerts : initialAlerts).map((r: any) => ({
+    id: r.id,
+    title: r.title,
+    origin: r.department || r.origin || "Corporativo",
+    context: r.context,
+    date: r.due_date || (r.created_at ? new Date(r.created_at).toLocaleDateString("pt-BR") : "Hoje"),
+    time: r.created_at ? new Date(r.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "12:00",
+    assignee: r.assignee,
+    severity: r.severity,
+    status: r.status,
+    action: r.action,
+    description: r.description || "",
+  }));
 
   const filteredAlerts = alertList.filter((alert) => {
     if (severityFilter !== "todos" && alert.severity !== severityFilter) return false;
@@ -163,22 +193,33 @@ function AlertasPage() {
     resolvidos: alertList.filter((a) => a.status === "resolvido").length,
   };
 
+  const statusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: "pendente" | "reconhecido" | "resolvido" }) => {
+      const { data: authData } = await dbClient.auth.getUser();
+      const userId = authData.user?.id || "demo-tenant-fallback";
+      await dbClient.risks.updateStatus({ userId, riskId: id, status });
+    },
+    onSuccess: (_, { status }) => {
+      queryClient.invalidateQueries({ queryKey: ["risks"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
+      setSelectedAlert(null);
+      if (status === "resolvido") toast.success("Risco marcado como resolvido no MySQL!");
+      else if (status === "reconhecido") toast.info("Risco reconhecido e atualizado no MySQL!");
+      else toast.warning("Risco reaberto no MySQL.");
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao atualizar status."),
+  });
+
   const handleResolveAlert = (id: string) => {
-    setAlertList(alertList.map((a) => (a.id === id ? { ...a, status: "resolvido" } : a)));
-    setSelectedAlert(null);
-    toast.success("Risco marcado como resolvido.");
+    statusMutation.mutate({ id, status: "resolvido" });
   };
 
   const handleAcknowledgeAlert = (id: string) => {
-    setAlertList(alertList.map((a) => (a.id === id ? { ...a, status: "reconhecido" } : a)));
-    setSelectedAlert(null);
-    toast.info("Risco reconhecido e atribuído à equipe.");
+    statusMutation.mutate({ id, status: "reconhecido" });
   };
 
   const handleReopenAlert = (id: string) => {
-    setAlertList(alertList.map((a) => (a.id === id ? { ...a, status: "pendente" } : a)));
-    setSelectedAlert(null);
-    toast.warning("Risco reaberto para acompanhamento.");
+    statusMutation.mutate({ id, status: "pendente" });
   };
 
   const getStatusBadge = (status: string) => {

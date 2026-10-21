@@ -7,9 +7,21 @@ import {
   getAnalysesFn,
   createAnalysisFn,
   resetPasswordForEmailFn,
+  getDashboardOverviewFn,
+  getRisksFn,
+  updateRiskStatusFn,
+  getDataSourcesFn,
+  getComplianceControlsFn,
+  updateControlProgressFn,
+  getAiModelsFn,
   type AuthUser,
   type ProfileData,
   type AnalysisItem,
+  type DashboardOverviewData,
+  type RiskIncidentItem,
+  type DataSourceItem,
+  type ComplianceControlItem,
+  type AiModelItem,
 } from "./server-functions";
 
 const TOKEN_STORAGE_KEY = "prisma_sight_auth_token";
@@ -219,4 +231,43 @@ export const dbClient = {
       return await createAnalysisFn({ data });
     },
   },
+
+  dashboard: {
+    async getOverview(params: { userId?: string; period?: string; department?: string }): Promise<DashboardOverviewData | null> {
+      return await getDashboardOverviewFn({ data: params });
+    },
+  },
+
+  risks: {
+    async list(params: { userId?: string; status?: string; severity?: string; department?: string }): Promise<RiskIncidentItem[]> {
+      return await getRisksFn({ data: params });
+    },
+
+    async updateStatus(params: { userId: string; riskId: string; status: "pendente" | "reconhecido" | "resolvido" }) {
+      return await updateRiskStatusFn({ data: params });
+    },
+  },
+
+  dataSources: {
+    async list(userId?: string): Promise<DataSourceItem[]> {
+      return await getDataSourcesFn({ data: userId ? { userId } : {} });
+    },
+  },
+
+  compliance: {
+    async list(userId?: string): Promise<ComplianceControlItem[]> {
+      return await getComplianceControlsFn({ data: userId ? { userId } : {} });
+    },
+
+    async updateProgress(params: { userId: string; controlId: string; progress: number; status?: string }) {
+      return await updateControlProgressFn({ data: params });
+    },
+  },
+
+  aiModels: {
+    async list(userId?: string): Promise<AiModelItem[]> {
+      return await getAiModelsFn({ data: userId ? { userId } : {} });
+    },
+  },
 };
+

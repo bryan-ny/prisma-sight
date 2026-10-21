@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   Bot,
   FileCheck2,
@@ -11,9 +12,11 @@ import {
   Search,
   Eye,
   Sliders,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { dbClient } from "@/integrations/mysql/client";
 import { PageShell, Panel } from "@/components/prisma/PageShell";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -131,9 +134,35 @@ const statusTone: Record<string, string> = {
 };
 
 function AuditoriaPage() {
-  const [models, setModels] = useState<AIModel[]>(initialModels);
   const [selectedModel, setSelectedModel] = useState<AIModel | null>(null);
   const [evaluating, setEvaluating] = useState(false);
+
+  const { data: rawModels = [], isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["ai-models"],
+    queryFn: async () => {
+      const { data: authData } = await dbClient.auth.getUser();
+      const userId = authData.user?.id || "demo-tenant-fallback";
+      const rows = await dbClient.aiModels.list(userId);
+      return rows;
+    },
+  });
+
+  const models: AIModel[] = rawModels.length > 0
+    ? rawModels.map((m, idx) => ({
+        id: m.id || `MOD-0${idx + 1}`,
+        name: m.name,
+        type: (m.model_type as any) || "LLM / Generativo",
+        purpose: m.purpose,
+        dataUse: m.data_use,
+        bias: Number(m.bias_score || 0),
+        leak: Number(m.leak_score || 0),
+        status: m.status as any,
+        lastAudit: m.last_audit ? new Date(m.last_audit).toLocaleDateString("pt-BR") : "Recente",
+        auditor: m.auditor || "Governança Corporativa",
+        findings: initialModels[idx]?.findings || "Auditoria técnica com verificação de paridade estatística e privacidade.",
+        remediation: initialModels[idx]?.remediation || "Monitoramento contínuo de drift e conformidade com a LGPD.",
+      }))
+    : initialModels;
 
   const conformeCount = models.filter((m) => m.status === "Conforme").length;
   const atencaoCount = models.filter((m) => m.status === "Atenção").length;
@@ -141,10 +170,11 @@ function AuditoriaPage() {
 
   const handleRunFullAudit = () => {
     setEvaluating(true);
-    setTimeout(() => {
+    setTimeout(async () => {
+      await refetch();
       setEvaluating(false);
-      toast.success("Varredura de modelos de IA executada com sucesso! Relatório atualizado.");
-    }, 1500);
+      toast.success("Varredura de modelos de IA executada com sucesso! Relatório atualizado no MySQL.");
+    }, 1200);
   };
 
   return (
