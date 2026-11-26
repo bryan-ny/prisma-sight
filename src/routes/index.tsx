@@ -205,55 +205,224 @@ const howItWorks = [
   },
 ];
 
-const pricingPlans = [
-  {
-    name: "Starter",
-    price: "R$ 1.490",
-    period: "/mês",
-    desc: "Ideal para empresas em estágio inicial de adequação à LGPD.",
-    features: [
-      "Até 3 fontes de dados conectadas",
-      "Monitoramento diário de conformidade",
-      "Varredura LGPD automatizada",
-      "2 usuários de equipe",
-      "Relatórios básicos em PDF",
-    ],
-    cta: "Iniciar com Starter",
-    popular: false,
-  },
-  {
-    name: "Professional",
-    price: "R$ 3.890",
-    period: "/mês",
-    desc: "Para empresas que utilizam IA e exigem governança contínua.",
-    features: [
-      "Até 12 fontes de dados e modelos de IA",
-      "Monitoramento em tempo real 24/7",
-      "Módulo de Auditoria de IA e Viés",
-      "10 usuários com perfis granulares (DPO, Sec, Aud)",
-      "Gestão de incidentes e alertas em tempo real",
-      "Relatórios regulatórios e executivos completos",
-    ],
-    cta: "Começar com Professional",
-    popular: true,
-  },
-  {
-    name: "Enterprise",
-    price: "Sob Consulta",
-    period: "",
-    desc: "Solução dedicada para grandes corporações e setores regulados.",
-    features: [
-      "Fontes de dados e modelos de IA ilimitados",
-      "SLA de atendimento 24/7 com DPO dedicado",
-      "Deploy em nuvem privada ou on-premises",
-      "Auditoria customizada de LLMs proprietários",
-      "Integração SIEM / SOC via Webhooks e API",
-      "Treinamentos e consultoria de adequação inclusos",
-    ],
-    cta: "Falar com Consultor",
-    popular: false,
-  },
-];
+const pricingPlans = {
+  monthly: [
+    {
+      name: "Starter",
+      price: "R$ 1.490",
+      period: "/mês",
+      desc: "Ideal para empresas em estágio inicial de adequação à LGPD.",
+      features: [
+        "Até 3 fontes de dados conectadas",
+        "Monitoramento diário de conformidade",
+        "Varredura LGPD automatizada",
+        "2 usuários de equipe",
+        "Relatórios básicos em PDF",
+      ],
+      cta: "Iniciar com Starter",
+      popular: false,
+    },
+    {
+      name: "Professional",
+      price: "R$ 3.890",
+      period: "/mês",
+      desc: "Para empresas que utilizam IA e exigem governança contínua.",
+      features: [
+        "Até 12 fontes de dados e modelos de IA",
+        "Monitoramento em tempo real 24/7",
+        "Módulo de Auditoria de IA e Viés",
+        "10 usuários com perfis granulares (DPO, Sec, Aud)",
+        "Gestão de incidentes e alertas em tempo real",
+        "Relatórios regulatórios e executivos completos",
+      ],
+      cta: "Começar com Professional",
+      popular: true,
+    },
+    {
+      name: "Enterprise",
+      price: "Sob Consulta",
+      period: "",
+      desc: "Solução dedicada para grandes corporações e setores regulados.",
+      features: [
+        "Fontes de dados e modelos de IA ilimitados",
+        "SLA de atendimento 24/7 com DPO dedicado",
+        "Deploy em nuvem privada ou on-premises",
+        "Auditoria customizada de LLMs proprietários",
+        "Integração SIEM / SOC via Webhooks e API",
+        "Treinamentos e consultoria de adequação inclusos",
+      ],
+      cta: "Falar com Consultor",
+      popular: false,
+    },
+  ],
+  yearly: [
+    {
+      name: "Starter",
+      price: "R$ 1.190",
+      period: "/mês",
+      desc: "Ideal para empresas em estágio inicial de adequação à LGPD.",
+      features: [
+        "Até 3 fontes de dados conectadas",
+        "Monitoramento diário de conformidade",
+        "Varredura LGPD automatizada",
+        "2 usuários de equipe",
+        "Relatórios básicos em PDF",
+      ],
+      cta: "Iniciar com Starter",
+      popular: false,
+      savings: "Economize 20%",
+    },
+    {
+      name: "Professional",
+      price: "R$ 3.110",
+      period: "/mês",
+      desc: "Para empresas que utilizam IA e exigem governança contínua.",
+      features: [
+        "Até 12 fontes de dados e modelos de IA",
+        "Monitoramento em tempo real 24/7",
+        "Módulo de Auditoria de IA e Viés",
+        "10 usuários com perfis granulares (DPO, Sec, Aud)",
+        "Gestão de incidentes e alertas em tempo real",
+        "Relatórios regulatórios e executivos completos",
+      ],
+      cta: "Começar com Professional",
+      popular: true,
+      savings: "Economize 20%",
+    },
+    {
+      name: "Enterprise",
+      price: "Sob Consulta",
+      period: "",
+      desc: "Solução dedicada para grandes corporações e setores regulados.",
+      features: [
+        "Fontes de dados e modelos de IA ilimitados",
+        "SLA de atendimento 24/7 com DPO dedicado",
+        "Deploy em nuvem privada ou on-premises",
+        "Auditoria customizada de LLMs proprietários",
+        "Integração SIEM / SOC via Webhooks e API",
+        "Treinamentos e consultoria de adequação inclusos",
+      ],
+      cta: "Falar com Consultor",
+      popular: false,
+    },
+  ],
+  vip: [
+    {
+      name: "VIP",
+      price: "R$ 9.990",
+      period: "/mês",
+      desc: "Experiência exclusiva com suporte premium e recursos ilimitados.",
+      features: [
+        "Fontes de dados e modelos de IA ilimitados",
+        "DPO dedicado 24/7 com canal direto",
+        "Auditoria customizada de LLMs proprietários",
+        "Deploy em nuvem privada ou on-premises",
+        "Integração SIEM / SOC via Webhooks e API",
+        "Treinamentos e consultoria de adequação inclusos",
+        "SLA premium com resolução em 4h",
+        "Acesso antecipado a novos recursos",
+        "Consultoria estratégica trimestral",
+      ],
+      cta: "Começar com VIP",
+      popular: true,
+    },
+  ],
+};
+
+const toolSuggestions = {
+  encryption: [
+    {
+      name: "AWS KMS",
+      description: "Serviço de gerenciamento de chaves da AWS para criptografia de dados em repouso e em trânsito",
+      category: "Criptografia",
+      icon: Lock,
+      link: "https://aws.amazon.com/kms/",
+    },
+    {
+      name: "Azure Key Vault",
+      description: "Gerenciamento seguro de chaves e segredos para aplicativos na nuvem Microsoft Azure",
+      category: "Criptografia",
+      icon: Lock,
+      link: "https://azure.microsoft.com/pt-br/services/key-vault/",
+    },
+    {
+      name: "HashiCorp Vault",
+      description: "Sistema de gerenciamento de segredos e criptografia para proteger dados sensíveis",
+      category: "Criptografia",
+      icon: Lock,
+      link: "https://www.hashicorp.com/products/vault",
+    },
+  ],
+  monitoring: [
+    {
+      name: "Splunk",
+      description: "Plataforma de monitoramento e análise de logs para detecção de incidentes de segurança",
+      category: "Monitoramento",
+      icon: Activity,
+      link: "https://www.splunk.com/",
+    },
+    {
+      name: "Datadog",
+      description: "Monitoramento de infraestrutura e aplicação com alertas em tempo real",
+      category: "Monitoramento",
+      icon: Activity,
+      link: "https://www.datadoghq.com/",
+    },
+    {
+      name: "Grafana + Prometheus",
+      description: "Solução open-source para monitoramento de métricas e alertas",
+      category: "Monitoramento",
+      icon: Activity,
+      link: "https://grafana.com/",
+    },
+  ],
+  access: [
+    {
+      name: "Okta",
+      description: "Gestão de identidade e acesso com SSO e MFA para toda a organização",
+      category: "Controle de Acesso",
+      icon: ShieldCheck,
+      link: "https://www.okta.com/",
+    },
+    {
+      name: "Auth0",
+      description: "Plataforma de autenticação universal e autorização para aplicativos",
+      category: "Controle de Acesso",
+      icon: ShieldCheck,
+      link: "https://auth0.com/",
+    },
+    {
+      name: "Azure AD",
+      description: "Serviço de diretório na nuvem para gerenciamento de identidades e acessos",
+      category: "Controle de Acesso",
+      icon: ShieldCheck,
+      link: "https://azure.microsoft.com/pt-br/services/active-directory/",
+    },
+  ],
+  backup: [
+    {
+      name: "Veeam",
+      description: "Solução de backup e recuperação de desastres para ambientes físicos e virtuais",
+      category: "Backup e Recuperação",
+      icon: Database,
+      link: "https://www.veeam.com/",
+    },
+    {
+      name: "AWS Backup",
+      description: "Serviço de backup centralizado para recursos na AWS",
+      category: "Backup e Recuperação",
+      icon: Database,
+      link: "https://aws.amazon.com/backup/",
+    },
+    {
+      name: "Rubrik",
+      description: "Plataforma de gerenciamento de dados com backup instantâneo e recuperação",
+      category: "Backup e Recuperação",
+      icon: Database,
+      link: "https://www.rubrik.com/",
+    },
+  ],
+};
 
 const faqs = [
   {
@@ -286,6 +455,8 @@ const faqs = [
 function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly" | "vip">("monthly");
+  const [toolCategory, setToolCategory] = useState<"encryption" | "monitoring" | "access" | "backup">("encryption");
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
@@ -318,6 +489,12 @@ function Landing() {
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               Módulos
+            </a>
+            <a
+              href="#ferramentas"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Ferramentas
             </a>
             <a
               href="#como-funciona"
@@ -363,7 +540,7 @@ function Landing() {
         {mobileMenuOpen && (
           <div className="border-t border-border bg-background px-4 py-5 md:hidden space-y-3">
             <div className="flex flex-col gap-2.5">
-              {["#problema", "#modulos", "#como-funciona", "#pricing", "#faq"].map((href) => (
+              {["#problema", "#modulos", "#ferramentas", "#como-funciona", "#pricing", "#faq"].map((href) => (
                 <a
                   key={href}
                   href={href}
@@ -374,11 +551,13 @@ function Landing() {
                     ? "O Problema"
                     : href === "#modulos"
                       ? "Módulos"
-                      : href === "#como-funciona"
-                        ? "Como Funciona"
-                        : href === "#pricing"
-                          ? "Planos"
-                          : "Dúvidas"}
+                      : href === "#ferramentas"
+                        ? "Ferramentas"
+                        : href === "#como-funciona"
+                          ? "Como Funciona"
+                          : href === "#pricing"
+                            ? "Planos"
+                            : "Dúvidas"}
                 </a>
               ))}
             </div>
@@ -528,6 +707,102 @@ function Landing() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* TOOL SUGGESTIONS SECTION */}
+        <section id="ferramentas" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-warning">
+              Ferramentas Recomendadas
+            </h2>
+            <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
+              Proteja seus dados com as melhores ferramentas do mercado
+            </p>
+            <p className="text-base text-muted-foreground">
+              Se sua empresa está com risco de exposição de dados, estas ferramentas podem ajudar a mitigar o problema.
+            </p>
+          </div>
+
+          {/* Tool Category Toggle */}
+          <div className="flex justify-center mb-10">
+            <div className="inline-flex rounded-lg border border-border/80 bg-secondary/30 p-1">
+              <button
+                type="button"
+                onClick={() => setToolCategory("encryption")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  toolCategory === "encryption"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Criptografia
+              </button>
+              <button
+                type="button"
+                onClick={() => setToolCategory("monitoring")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  toolCategory === "monitoring"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Monitoramento
+              </button>
+              <button
+                type="button"
+                onClick={() => setToolCategory("access")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  toolCategory === "access"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Controle de Acesso
+              </button>
+              <button
+                type="button"
+                onClick={() => setToolCategory("backup")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  toolCategory === "backup"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Backup
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {toolSuggestions[toolCategory].map((tool) => (
+              <div
+                key={tool.name}
+                className="surface-card rounded-2xl border border-border/80 p-6 transition-all hover:border-primary/50 hover:shadow-lg space-y-4 text-left"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <tool.icon className="size-5" />
+                  </div>
+                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    {tool.category}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-base font-semibold text-foreground">{tool.name}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{tool.description}</p>
+                </div>
+                <a
+                  href={tool.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                >
+                  Saiba mais
+                  <ChevronRight className="size-4" />
+                </a>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -703,8 +978,56 @@ function Landing() {
             </p>
           </div>
 
+          {/* Billing Toggle */}
+          <div className="flex justify-center mb-10">
+            <div className="inline-flex rounded-lg border border-border/80 bg-secondary/30 p-1">
+              <button
+                type="button"
+                onClick={() => setBillingPeriod("monthly")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  billingPeriod === "monthly"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Mensal
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingPeriod("yearly")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  billingPeriod === "yearly"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Anual
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingPeriod("vip")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  billingPeriod === "vip"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                VIP
+              </button>
+            </div>
+          </div>
+
+          {billingPeriod === "yearly" && (
+            <div className="text-center mb-8">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 border border-success/30 px-3 py-1 text-xs font-semibold text-success">
+                <Check className="size-3" />
+                Economize 20% ao contratar anualmente
+              </span>
+            </div>
+          )}
+
           <div className="grid gap-8 md:grid-cols-3 items-stretch">
-            {pricingPlans.map((plan) => (
+            {pricingPlans[billingPeriod].map((plan) => (
               <div
                 key={plan.name}
                 className={`surface-card rounded-2xl border p-7 flex flex-col justify-between relative ${
@@ -716,6 +1039,11 @@ function Landing() {
                 {plan.popular && (
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-[11px] font-bold text-primary-foreground uppercase tracking-wider">
                     Mais Escolhido
+                  </span>
+                )}
+                {plan.savings && (
+                  <span className="absolute -top-3 right-4 rounded-full bg-success px-3 py-0.5 text-[11px] font-bold text-success-foreground uppercase tracking-wider">
+                    {plan.savings}
                   </span>
                 )}
                 <div className="space-y-4 text-left">
