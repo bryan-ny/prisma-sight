@@ -34,32 +34,45 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthenticatedLayout() {
   const navigate = useNavigate();
   const [helpOpen, setHelpOpen] = useState(false);
-  
-  const userCompany = typeof window !== "undefined"
-    ? (() => {
-        try {
-          const u = localStorage.getItem("prisma_sight_auth_user");
-          if (u) {
-            const parsed = JSON.parse(u);
-            if (parsed.user_metadata?.company_name) return parsed.user_metadata.company_name;
-          }
-        } catch {}
-        return localStorage.getItem("userCompany") || "Empresa Corporativa";
-      })()
-    : "Empresa Corporativa";
+  const [userCompany, setUserCompany] = useState<string>("Empresa Corporativa");
+  const [userEmail, setUserEmail] = useState<string>("dpo@empresa.com.br");
 
-  const userEmail = typeof window !== "undefined"
-    ? (() => {
+  useEffect(() => {
+    const loadProfile = () => {
+      if (typeof window !== "undefined") {
         try {
+          const profile = localStorage.getItem("prisma_sight_company_profile");
+          if (profile) {
+            const parsed = JSON.parse(profile);
+            if (parsed.tradeName) setUserCompany(parsed.tradeName);
+            if (parsed.dpoEmail) setUserEmail(parsed.dpoEmail);
+            return;
+          }
           const u = localStorage.getItem("prisma_sight_auth_user");
           if (u) {
             const parsed = JSON.parse(u);
-            if (parsed.email) return parsed.email;
+            if (parsed.user_metadata?.company_name) {
+              setUserCompany(parsed.user_metadata.company_name);
+            }
+            if (parsed.email) setUserEmail(parsed.email);
+            return;
           }
         } catch {}
-        return localStorage.getItem("userEmail") || "dpo@empresa.com.br";
-      })()
-    : "dpo@empresa.com.br";
+        const storedCompany = localStorage.getItem("userCompany");
+        if (storedCompany) setUserCompany(storedCompany);
+        const storedEmail = localStorage.getItem("userEmail");
+        if (storedEmail) setUserEmail(storedEmail);
+      }
+    };
+
+    loadProfile();
+    window.addEventListener("companyProfileUpdated", loadProfile);
+    window.addEventListener("storage", loadProfile);
+    return () => {
+      window.removeEventListener("companyProfileUpdated", loadProfile);
+      window.removeEventListener("storage", loadProfile);
+    };
+  }, []);
 
   const initials = userCompany.slice(0, 2).toUpperCase();
   const pendingAlerts = alerts.filter((a) => a.status === "pendente");
@@ -160,21 +173,25 @@ function AuthenticatedLayout() {
               </button>
 
               {/* Company Info */}
-              <div className="flex items-center gap-2.5 pl-1">
+              <Link
+                to="/perfil-empresa"
+                className="flex items-center gap-2.5 pl-1 rounded-lg p-1 transition-colors hover:bg-secondary/70 group"
+                title="Editar Perfil da Empresa"
+              >
                 <div
-                  className="flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-primary-foreground shadow-xs"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-primary-foreground shadow-xs group-hover:scale-105 transition-transform"
                   style={{ backgroundImage: "var(--gradient-primary)" }}
                   aria-hidden="true"
                 >
                   {initials}
                 </div>
                 <div className="hidden leading-tight sm:block text-left">
-                  <p className="max-w-[160px] truncate text-xs font-semibold text-foreground">
+                  <p className="max-w-[160px] truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                     {userCompany}
                   </p>
                   <p className="text-[10px] text-muted-foreground">Responsável LGPD / DPO</p>
                 </div>
-              </div>
+              </Link>
 
               {/* Logout Button */}
               <Button

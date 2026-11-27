@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Download, FileText, Plus, FileCheck2, Eye, Calendar, Sparkles } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Download, FileText, Plus, FileCheck2, Eye, Calendar, Sparkles, ArrowRight, ShieldAlert, Bot } from "lucide-react";
 import { toast } from "sonner";
 
 import { PageShell, Panel } from "@/components/prisma/PageShell";
@@ -133,12 +133,18 @@ function RelatoriosPage() {
       title="Relatórios e Evidências"
       subtitle="Documentação probatória para a diretoria, DPO e fiscalizações regulatórias."
       actions={
-        <Dialog open={isNewModalOpen} onOpenChange={setIsNewModalOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2 font-semibold shadow-xs">
-              <Plus className="size-4" /> Novo Relatório
+        <div className="flex items-center gap-2">
+          <Link to="/ripd">
+            <Button variant="outline" className="gap-2 font-semibold shadow-xs border-primary/30 text-primary hover:bg-primary/5">
+              <Sparkles className="size-4 text-primary" /> Gerador de RIPD (ANPD)
             </Button>
-          </DialogTrigger>
+          </Link>
+          <Dialog open={isNewModalOpen} onOpenChange={setIsNewModalOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2 font-semibold shadow-xs">
+                <Plus className="size-4" /> Novo Relatório
+              </Button>
+            </DialogTrigger>
           <DialogContent className="max-w-md text-left">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
@@ -182,8 +188,36 @@ function RelatoriosPage() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
       }
     >
+      {/* Banner de Destaque para o Gerador de RIPD */}
+      <Panel className="mb-6 bg-gradient-to-r from-primary/10 via-card to-primary/5 border-primary/30 p-5 text-left">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <FileCheck2 className="size-6" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-foreground">Gerador Automático de RIPD (LGPD Art. 38)</span>
+                <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary text-[10px] font-bold">
+                  Pronto para a ANPD
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl">
+                Compilação em 1 clique do seu <strong>Inventário de Dados (ROPA)</strong> e dos <strong>Modelos de IA Auditados</strong> em um laudo técnico oficial timbrado, com matriz de risco e parecer do DPO pronto para fiscalizações.
+              </p>
+            </div>
+          </div>
+          <Link to="/ripd" className="shrink-0">
+            <Button className="gap-2 text-xs font-bold shadow-xs">
+              <Sparkles className="size-4" /> Acessar Gerador de RIPD <ArrowRight className="size-3.5" />
+            </Button>
+          </Link>
+        </div>
+      </Panel>
+
       <div className="grid gap-5 md:grid-cols-2 text-left">
         {reportsList.map((r) => (
           <Panel key={r.id} className="flex flex-col justify-between space-y-4">
@@ -212,14 +246,27 @@ function RelatoriosPage() {
               <span className="text-[11px] font-medium text-success flex items-center gap-1">
                 <Sparkles className="size-3" /> Assinado Digitalmente
               </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleDownload(r.name)}
-                className="gap-1.5 text-xs h-8 font-medium shadow-2xs"
-              >
-                <Download className="size-3.5" /> Baixar PDF
-              </Button>
+              <div className="flex items-center gap-2">
+                {r.id === "REP-03" && (
+                  <Link to="/ripd">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1 text-xs h-8 font-medium border-primary/30 text-primary hover:bg-primary/5"
+                    >
+                      <Sparkles className="size-3" /> Abrir Gerador
+                    </Button>
+                  </Link>
+                )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleDownload(r.name)}
+                  className="gap-1.5 text-xs h-8 font-medium shadow-2xs"
+                >
+                  <Download className="size-3.5" /> Baixar PDF
+                </Button>
+              </div>
             </div>
           </Panel>
         ))}

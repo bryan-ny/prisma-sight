@@ -25,8 +25,12 @@ import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authen
 import { Route as AuthenticatedConformidadeRouteImport } from './routes/_authenticated/conformidade'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedMonitoramentoRouteImport } from './routes/_authenticated/monitoramento'
+import { Route as AuthenticatedPerfilEmpresaRouteImport } from './routes/_authenticated/perfil-empresa'
+import { Route as AuthenticatedPlanosRouteImport } from './routes/_authenticated/planos'
 import { Route as AuthenticatedPoliticasRouteImport } from './routes/_authenticated/politicas'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
+import { Route as AuthenticatedRipdRouteImport } from './routes/_authenticated/ripd'
+import { Route as AuthenticatedTitularesRouteImport } from './routes/_authenticated/titulares'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +116,17 @@ const AuthenticatedMonitoramentoRoute =
     path: '/monitoramento',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPerfilEmpresaRoute =
+  AuthenticatedPerfilEmpresaRouteImport.update({
+    id: '/perfil-empresa',
+    path: '/perfil-empresa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlanosRoute = AuthenticatedPlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPoliticasRoute = AuthenticatedPoliticasRouteImport.update({
   id: '/politicas',
   path: '/politicas',
@@ -120,6 +135,16 @@ const AuthenticatedPoliticasRoute = AuthenticatedPoliticasRouteImport.update({
 const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRipdRoute = AuthenticatedRipdRouteImport.update({
+  id: '/ripd',
+  path: '/ripd',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTitularesRoute = AuthenticatedTitularesRouteImport.update({
+  id: '/titulares',
+  path: '/titulares',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
@@ -139,8 +164,12 @@ export interface FileRoutesByFullPath {
   '/conformidade': typeof AuthenticatedConformidadeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/monitoramento': typeof AuthenticatedMonitoramentoRoute
+  '/perfil-empresa': typeof AuthenticatedPerfilEmpresaRoute
+  '/planos': typeof AuthenticatedPlanosRoute
   '/politicas': typeof AuthenticatedPoliticasRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/ripd': typeof AuthenticatedRipdRoute
+  '/titulares': typeof AuthenticatedTitularesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,8 +187,12 @@ export interface FileRoutesByTo {
   '/conformidade': typeof AuthenticatedConformidadeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/monitoramento': typeof AuthenticatedMonitoramentoRoute
+  '/perfil-empresa': typeof AuthenticatedPerfilEmpresaRoute
+  '/planos': typeof AuthenticatedPlanosRoute
   '/politicas': typeof AuthenticatedPoliticasRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/ripd': typeof AuthenticatedRipdRoute
+  '/titulares': typeof AuthenticatedTitularesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,8 +212,12 @@ export interface FileRoutesById {
   '/_authenticated/conformidade': typeof AuthenticatedConformidadeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/monitoramento': typeof AuthenticatedMonitoramentoRoute
+  '/_authenticated/perfil-empresa': typeof AuthenticatedPerfilEmpresaRoute
+  '/_authenticated/planos': typeof AuthenticatedPlanosRoute
   '/_authenticated/politicas': typeof AuthenticatedPoliticasRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/_authenticated/ripd': typeof AuthenticatedRipdRoute
+  '/_authenticated/titulares': typeof AuthenticatedTitularesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -200,8 +237,12 @@ export interface FileRouteTypes {
     | '/conformidade'
     | '/dashboard'
     | '/monitoramento'
+    | '/perfil-empresa'
+    | '/planos'
     | '/politicas'
     | '/relatorios'
+    | '/ripd'
+    | '/titulares'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -219,8 +260,12 @@ export interface FileRouteTypes {
     | '/conformidade'
     | '/dashboard'
     | '/monitoramento'
+    | '/perfil-empresa'
+    | '/planos'
     | '/politicas'
     | '/relatorios'
+    | '/ripd'
+    | '/titulares'
   id:
     | '__root__'
     | '/'
@@ -239,8 +284,12 @@ export interface FileRouteTypes {
     | '/_authenticated/conformidade'
     | '/_authenticated/dashboard'
     | '/_authenticated/monitoramento'
+    | '/_authenticated/perfil-empresa'
+    | '/_authenticated/planos'
     | '/_authenticated/politicas'
     | '/_authenticated/relatorios'
+    | '/_authenticated/ripd'
+    | '/_authenticated/titulares'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -368,6 +417,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMonitoramentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/perfil-empresa': {
+      id: '/_authenticated/perfil-empresa'
+      path: '/perfil-empresa'
+      fullPath: '/perfil-empresa'
+      preLoaderRoute: typeof AuthenticatedPerfilEmpresaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/planos': {
+      id: '/_authenticated/planos'
+      path: '/planos'
+      fullPath: '/planos'
+      preLoaderRoute: typeof AuthenticatedPlanosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/politicas': {
       id: '/_authenticated/politicas'
       path: '/politicas'
@@ -382,6 +445,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ripd': {
+      id: '/_authenticated/ripd'
+      path: '/ripd'
+      fullPath: '/ripd'
+      preLoaderRoute: typeof AuthenticatedRipdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/titulares': {
+      id: '/_authenticated/titulares'
+      path: '/titulares'
+      fullPath: '/titulares'
+      preLoaderRoute: typeof AuthenticatedTitularesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -394,8 +471,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConformidadeRoute: typeof AuthenticatedConformidadeRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMonitoramentoRoute: typeof AuthenticatedMonitoramentoRoute
+  AuthenticatedPerfilEmpresaRoute: typeof AuthenticatedPerfilEmpresaRoute
+  AuthenticatedPlanosRoute: typeof AuthenticatedPlanosRoute
   AuthenticatedPoliticasRoute: typeof AuthenticatedPoliticasRoute
   AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
+  AuthenticatedRipdRoute: typeof AuthenticatedRipdRoute
+  AuthenticatedTitularesRoute: typeof AuthenticatedTitularesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -407,8 +488,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConformidadeRoute: AuthenticatedConformidadeRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMonitoramentoRoute: AuthenticatedMonitoramentoRoute,
+  AuthenticatedPerfilEmpresaRoute: AuthenticatedPerfilEmpresaRoute,
+  AuthenticatedPlanosRoute: AuthenticatedPlanosRoute,
   AuthenticatedPoliticasRoute: AuthenticatedPoliticasRoute,
   AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
+  AuthenticatedRipdRoute: AuthenticatedRipdRoute,
+  AuthenticatedTitularesRoute: AuthenticatedTitularesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

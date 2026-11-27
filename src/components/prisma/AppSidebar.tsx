@@ -16,6 +16,10 @@ import {
   Database,
   ClipboardList,
   Monitor,
+  CreditCard,
+  Building2,
+  UserCheck,
+  FileCheck2,
 } from "lucide-react";
 
 import {
@@ -54,6 +58,8 @@ const mainItems: NavItem[] = [
 
 const complianceItems: NavItem[] = [
   { title: "Conformidade LGPD", url: "/conformidade", icon: ShieldCheck },
+  { title: "Gerador de RIPD (Art. 38)", url: "/ripd", icon: FileCheck2 },
+  { title: "Portal de Titulares (DSAR)", url: "/titulares", icon: UserCheck },
   { title: "Inventário de Dados", url: "/analise", icon: Database },
   { title: "Políticas de Privacidade", url: "/politicas", icon: ScrollText },
   { title: "Plano de Ação", url: "/conformidade", icon: ClipboardList },
@@ -65,7 +71,9 @@ const aiItems: NavItem[] = [
 ];
 
 const adminItems: NavItem[] = [
+  { title: "Perfil da Empresa", url: "/perfil-empresa", icon: Building2 },
   { title: "Relatórios", url: "/relatorios", icon: FileText },
+  { title: "Planos & Assinatura", url: "/planos", icon: CreditCard },
   { title: "Administração", url: "/administracao", icon: UserCog },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];

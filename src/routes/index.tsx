@@ -25,6 +25,13 @@ import {
   Brain,
   Search,
   Bell,
+  Crown,
+  Sparkles,
+  CreditCard,
+  Headphones,
+  Building2,
+  Layers,
+  HardDrive,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dbClient } from "@/integrations/mysql/client";
@@ -65,7 +72,6 @@ function RootComponent() {
 
   return <Landing />;
 }
-
 
 const problems = [
   {
@@ -205,129 +211,622 @@ const howItWorks = [
   },
 ];
 
-const pricingPlans = {
-  monthly: [
-    {
-      name: "Starter",
-      price: "R$ 1.490",
-      period: "/mês",
-      desc: "Ideal para empresas em estágio inicial de adequação à LGPD.",
-      features: [
-        "Até 3 fontes de dados conectadas",
-        "Monitoramento diário de conformidade",
-        "Varredura LGPD automatizada",
-        "2 usuários de equipe",
-        "Relatórios básicos em PDF",
-      ],
-      cta: "Iniciar com Starter",
-      popular: false,
-    },
-    {
-      name: "Professional",
-      price: "R$ 3.890",
-      period: "/mês",
-      desc: "Para empresas que utilizam IA e exigem governança contínua.",
-      features: [
-        "Até 12 fontes de dados e modelos de IA",
-        "Monitoramento em tempo real 24/7",
-        "Módulo de Auditoria de IA e Viés",
-        "10 usuários com perfis granulares (DPO, Sec, Aud)",
-        "Gestão de incidentes e alertas em tempo real",
-        "Relatórios regulatórios e executivos completos",
-      ],
-      cta: "Começar com Professional",
-      popular: true,
-    },
-    {
-      name: "Enterprise",
-      price: "Sob Consulta",
-      period: "",
-      desc: "Solução dedicada para grandes corporações e setores regulados.",
-      features: [
-        "Fontes de dados e modelos de IA ilimitados",
-        "SLA de atendimento 24/7 com DPO dedicado",
-        "Deploy em nuvem privada ou on-premises",
-        "Auditoria customizada de LLMs proprietários",
-        "Integração SIEM / SOC via Webhooks e API",
-        "Treinamentos e consultoria de adequação inclusos",
-      ],
-      cta: "Falar com Consultor",
-      popular: false,
-    },
-  ],
-  yearly: [
-    {
-      name: "Starter",
-      price: "R$ 1.190",
-      period: "/mês",
-      desc: "Ideal para empresas em estágio inicial de adequação à LGPD.",
-      features: [
-        "Até 3 fontes de dados conectadas",
-        "Monitoramento diário de conformidade",
-        "Varredura LGPD automatizada",
-        "2 usuários de equipe",
-        "Relatórios básicos em PDF",
-      ],
-      cta: "Iniciar com Starter",
-      popular: false,
-      savings: "Economize 20%",
-    },
-    {
-      name: "Professional",
-      price: "R$ 3.110",
-      period: "/mês",
-      desc: "Para empresas que utilizam IA e exigem governança contínua.",
-      features: [
-        "Até 12 fontes de dados e modelos de IA",
-        "Monitoramento em tempo real 24/7",
-        "Módulo de Auditoria de IA e Viés",
-        "10 usuários com perfis granulares (DPO, Sec, Aud)",
-        "Gestão de incidentes e alertas em tempo real",
-        "Relatórios regulatórios e executivos completos",
-      ],
-      cta: "Começar com Professional",
-      popular: true,
-      savings: "Economize 20%",
-    },
-    {
-      name: "Enterprise",
-      price: "Sob Consulta",
-      period: "",
-      desc: "Solução dedicada para grandes corporações e setores regulados.",
-      features: [
-        "Fontes de dados e modelos de IA ilimitados",
-        "SLA de atendimento 24/7 com DPO dedicado",
-        "Deploy em nuvem privada ou on-premises",
-        "Auditoria customizada de LLMs proprietários",
-        "Integração SIEM / SOC via Webhooks e API",
-        "Treinamentos e consultoria de adequação inclusos",
-      ],
-      cta: "Falar com Consultor",
-      popular: false,
-    },
-  ],
-  vip: [
-    {
-      name: "VIP",
-      price: "R$ 9.990",
-      period: "/mês",
-      desc: "Experiência exclusiva com suporte premium e recursos ilimitados.",
-      features: [
-        "Fontes de dados e modelos de IA ilimitados",
-        "DPO dedicado 24/7 com canal direto",
-        "Auditoria customizada de LLMs proprietários",
-        "Deploy em nuvem privada ou on-premises",
-        "Integração SIEM / SOC via Webhooks e API",
-        "Treinamentos e consultoria de adequação inclusos",
-        "SLA premium com resolução em 4h",
-        "Acesso antecipado a novos recursos",
-        "Consultoria estratégica trimestral",
-      ],
-      cta: "Começar com VIP",
-      popular: true,
-    },
-  ],
+export type CompanyTier = "pequeno" | "medio" | "grande";
+export type BillingPeriod = "monthly" | "yearly" | "vip";
+
+export interface PlanDefinition {
+  name: string;
+  price: string;
+  period: string;
+  desc: string;
+  features: string[];
+  cta: string;
+  popular?: boolean;
+  savings?: string;
+  isVip?: boolean;
+  badge?: string;
+  dataLimit: string;
+  sourcesLimit: string;
+}
+
+const tierMeta: Record<
+  CompanyTier,
+  {
+    label: string;
+    sublabel: string;
+    volume: string;
+    colabs: string;
+    desc: string;
+  }
+> = {
+  pequeno: {
+    label: "Pequeno Porte / PME",
+    sublabel: "Startups & PMEs",
+    volume: "Até 500 GB de Dados",
+    colabs: "Até 50 Colaboradores",
+    desc: "Planos desenhados para pequenas empresas e startups que precisam de conformidade LGPD ágil e baixo custo.",
+  },
+  medio: {
+    label: "Médio Porte",
+    sublabel: "Empresas em Expansão",
+    volume: "500 GB a 5 TB de Dados",
+    colabs: "51 a 250 Colaboradores",
+    desc: "Governança corporativa completa, varredura 24/7 e auditoria avançada de inteligência artificial.",
+  },
+  grande: {
+    label: "Grande Porte / Enterprise",
+    sublabel: "Grandes Corporações",
+    volume: "Mais de 5 TB de Dados (Big Data)",
+    colabs: "250+ Colaboradores",
+    desc: "Capacidade ilimitada, deploy soberano (on-premises / nuvem privada), DPO dedicado e sala de crise prioritária.",
+  },
 };
+
+const pricingPlansByTier: Record<CompanyTier, Record<BillingPeriod, PlanDefinition[]>> = {
+  pequeno: {
+    monthly: [
+      {
+        name: "Starter PME",
+        price: "R$ 890",
+        period: "/mês",
+        dataLimit: "Até 250 GB",
+        sourcesLimit: "2 fontes",
+        desc: "Ideal para micro e pequenas empresas no início da adequação à LGPD.",
+        features: [
+          "Até 2 fontes de dados conectadas (até 250 GB)",
+          "Varredura LGPD periódica automatizada",
+          "1 usuário encarregado / administrador",
+          "Relatórios básicos em PDF",
+          "Suporte via e-mail em até 24h",
+        ],
+        cta: "Iniciar Starter PME",
+        popular: false,
+      },
+      {
+        name: "Professional PME",
+        price: "R$ 1.890",
+        period: "/mês",
+        dataLimit: "Até 500 GB",
+        sourcesLimit: "5 fontes",
+        desc: "Para PMEs com múltiplos sistemas e necessidade de governança contínua.",
+        features: [
+          "Até 5 fontes de dados (até 500 GB)",
+          "Monitoramento contínuo em tempo real",
+          "Auditoria de IA e detecção de viés",
+          "4 usuários com perfis distintos",
+          "Gestão de incidentes e alertas em tempo real",
+          "Suporte prioritário via chat",
+        ],
+        cta: "Começar Professional PME",
+        popular: true,
+        badge: "Recomendado para PME",
+      },
+      {
+        name: "VIP PME Concierge",
+        price: "R$ 3.490",
+        period: "/mês",
+        dataLimit: "Até 1 TB",
+        sourcesLimit: "8 fontes",
+        isVip: true,
+        badge: "VIP PME",
+        desc: "Assessoria executiva de DPO sênior sob demanda para pequenas empresas.",
+        features: [
+          "Até 8 fontes de dados (até 1 TB)",
+          "10 horas/mês de consultoria de DPO sênior",
+          "Emissão de laudos assinados por especialista",
+          "Canal direto de suporte no WhatsApp",
+          "SLA prioritário de 3 horas",
+        ],
+        cta: "Contratar VIP PME",
+        popular: false,
+      },
+    ],
+    yearly: [
+      {
+        name: "Starter PME Anual",
+        price: "R$ 710",
+        period: "/mês",
+        dataLimit: "Até 250 GB",
+        sourcesLimit: "2 fontes",
+        savings: "Economize 20%",
+        desc: "Conformidade LGPD para pequenas empresas com desconto anual.",
+        features: [
+          "Até 2 fontes de dados (até 250 GB)",
+          "Varredura LGPD automatizada",
+          "1 usuário de equipe",
+          "Economia de R$ 2.160 por ano",
+        ],
+        cta: "Iniciar Starter Anual",
+        popular: false,
+      },
+      {
+        name: "Professional PME Anual",
+        price: "R$ 1.490",
+        period: "/mês",
+        dataLimit: "Até 500 GB",
+        sourcesLimit: "5 fontes",
+        savings: "Economize 21%",
+        badge: "Mais Escolhido PME",
+        popular: true,
+        desc: "Governança completa e auditoria de IA com faturamento anual reduzido.",
+        features: [
+          "Até 5 fontes de dados (até 500 GB)",
+          "Monitoramento contínuo 24/7",
+          "Varredura de IA e viés",
+          "4 usuários com perfis granulares",
+          "Economia de R$ 4.800 por ano",
+        ],
+        cta: "Começar Professional Anual",
+      },
+      {
+        name: "VIP PME Concierge Anual",
+        price: "R$ 2.790",
+        period: "/mês",
+        dataLimit: "Até 1 TB",
+        sourcesLimit: "8 fontes",
+        savings: "Economize 20%",
+        isVip: true,
+        badge: "VIP PME Anual",
+        desc: "DPO sob demanda e auditoria completa com tarifa anual vantajosa.",
+        features: [
+          "Até 8 fontes de dados (até 1 TB)",
+          "10 horas/mês de DPO dedicado",
+          "Canal de emergência WhatsApp",
+          "Economia de R$ 8.400 por ano",
+        ],
+        cta: "Contratar VIP Anual",
+        popular: false,
+      },
+    ],
+    vip: [
+      {
+        name: "VIP PME Silver",
+        price: "R$ 3.490",
+        period: "/mês",
+        dataLimit: "Até 1 TB",
+        sourcesLimit: "8 fontes",
+        isVip: true,
+        badge: "DPO Sob Demanda",
+        desc: "Consultoria mensal com DPO experiente para pequenas empresas.",
+        features: [
+          "Até 8 fontes conectadas (até 1 TB)",
+          "10 horas mensais com DPO dedicado",
+          "Adequação de contratos com fornecedores",
+          "Canal direto de suporte WhatsApp",
+          "SLA prioritário de 3 horas",
+        ],
+        cta: "Contratar VIP Silver",
+        popular: false,
+      },
+      {
+        name: "VIP PME Gold",
+        price: "R$ 4.990",
+        period: "/mês",
+        dataLimit: "Até 2 TB",
+        sourcesLimit: "12 fontes",
+        isVip: true,
+        badge: "Mais Procurado PME",
+        popular: true,
+        desc: "Proteção completa com DPO ativo, laudos técnicos e auditoria de IA.",
+        features: [
+          "Até 12 fontes de dados (até 2 TB)",
+          "20 horas de DPO sênior por mês",
+          "Auditoria contínua de ferramentas de IA",
+          "Emissão de RIPD / DPIA formal",
+          "SLA reduzido para 2 horas",
+        ],
+        cta: "Contratar VIP Gold",
+      },
+      {
+        name: "VIP PME Diamond",
+        price: "R$ 6.990",
+        period: "/mês",
+        dataLimit: "Até 3 TB",
+        sourcesLimit: "Fontes Ilimitadas",
+        isVip: true,
+        badge: "Concierge Total PME",
+        desc: "DPO dedicado 24/7 com assessoria jurídica e técnica irrestrita para PMEs.",
+        features: [
+          "Fontes ilimitadas (até 3 TB de dados)",
+          "DPO dedicado 24/7 para atendimento a titulares",
+          "Acompanhamento direto em notificações da ANPD",
+          "Treinamentos ao vivo para colaboradores",
+          "SLA de emergência em 1 hora",
+        ],
+        cta: "Contratar VIP Diamond PME",
+        popular: false,
+      },
+    ],
+  },
+
+  medio: {
+    monthly: [
+      {
+        name: "Starter Corporate",
+        price: "R$ 1.490",
+        period: "/mês",
+        dataLimit: "Até 1.5 TB",
+        sourcesLimit: "4 fontes",
+        desc: "Ideal para empresas médias estruturando seu programa de privacidade.",
+        features: [
+          "Até 4 fontes de dados conectadas (até 1.5 TB)",
+          "Monitoramento diário de conformidade",
+          "Varredura LGPD automatizada",
+          "3 usuários de equipe (DPO e Admin)",
+          "Relatórios básicos em PDF",
+          "Suporte por e-mail em até 12h",
+        ],
+        cta: "Iniciar com Starter Corporate",
+        popular: false,
+      },
+      {
+        name: "Professional Corporate",
+        price: "R$ 3.890",
+        period: "/mês",
+        dataLimit: "Até 5 TB",
+        sourcesLimit: "12 fontes",
+        desc: "Para empresas que utilizam IA e exigem governança contínua.",
+        features: [
+          "Até 12 fontes de dados e modelos de IA (até 5 TB)",
+          "Monitoramento em tempo real 24/7",
+          "Módulo de Auditoria de IA e Viés algorítmico",
+          "10 usuários com perfis granulares (DPO, Sec, Aud)",
+          "Gestão de incidentes e alertas em tempo real",
+          "Relatórios regulatórios e executivos completos",
+          "Suporte prioritário via chat e e-mail (4h)",
+        ],
+        cta: "Começar com Professional",
+        popular: true,
+        badge: "Mais Escolhido Médio Porte",
+      },
+      {
+        name: "Enterprise Mid-Market",
+        price: "R$ 6.490",
+        period: "/mês",
+        dataLimit: "Até 10 TB",
+        sourcesLimit: "25 fontes",
+        desc: "Para médias empresas com alta volumetria e integrações SIEM.",
+        features: [
+          "Até 25 fontes de dados e modelos de IA (até 10 TB)",
+          "Integração SIEM / SOC via Webhooks e API REST",
+          "Varredura contínua de bancos e nuvem",
+          "20 usuários com perfis avançados",
+          "Treinamentos e consultoria de adequação inclusos",
+          "SLA de atendimento em até 2 horas",
+        ],
+        cta: "Contratar Enterprise Mid",
+        popular: false,
+      },
+    ],
+    yearly: [
+      {
+        name: "Starter Corporate Anual",
+        price: "R$ 1.190",
+        period: "/mês",
+        dataLimit: "Até 1.5 TB",
+        sourcesLimit: "4 fontes",
+        desc: "Governança corporativa com 20% de economia anual.",
+        features: [
+          "Até 4 fontes de dados (até 1.5 TB)",
+          "Monitoramento diário de conformidade",
+          "3 usuários de equipe",
+          "Economia de R$ 3.600 por ano",
+        ],
+        cta: "Iniciar com Starter Anual",
+        popular: false,
+        savings: "Economize 20%",
+      },
+      {
+        name: "Professional Corporate Anual",
+        price: "R$ 3.110",
+        period: "/mês",
+        dataLimit: "Até 5 TB",
+        sourcesLimit: "12 fontes",
+        desc: "Governança contínua de IA e LGPD com grande economia anual.",
+        features: [
+          "Até 12 fontes de dados e modelos de IA (até 5 TB)",
+          "Monitoramento em tempo real 24/7",
+          "Módulo de Auditoria de IA e Viés algorítmico",
+          "10 usuários com perfis granulares",
+          "Economia de R$ 9.360 por ano",
+        ],
+        cta: "Começar com Professional Anual",
+        popular: true,
+        savings: "Economize 20%",
+        badge: "Mais Escolhido Médio Porte",
+      },
+      {
+        name: "Enterprise Mid-Market Anual",
+        price: "R$ 5.190",
+        period: "/mês",
+        dataLimit: "Até 10 TB",
+        sourcesLimit: "25 fontes",
+        desc: "Integração SIEM e suporte ágil com tarifa anual exclusiva.",
+        features: [
+          "Até 25 fontes de dados (até 10 TB)",
+          "Integração SIEM / SOC e Webhooks",
+          "20 usuários corporativos",
+          "Economia de R$ 15.600 por ano",
+        ],
+        cta: "Contratar Mid-Market Anual",
+        popular: false,
+        savings: "Economize 20%",
+      },
+    ],
+    vip: [
+      {
+        name: "VIP Executive",
+        price: "R$ 5.990",
+        period: "/mês",
+        dataLimit: "Até 8 TB",
+        sourcesLimit: "16 fontes",
+        desc: "Assessoria premium com 20h de DPO sênior e auditoria contínua de IA.",
+        features: [
+          "Até 16 fontes de dados (até 8 TB de dados)",
+          "DPO sênior sob demanda (20h/mês de consultoria estratégica)",
+          "Auditoria mensal aprofundada de algoritmos e modelos de IA",
+          "SLA de suporte prioritário em até 2 horas",
+          "Canal de emergência direto via WhatsApp corporativo",
+          "Emissão de laudos de conformidade assinados por especialista",
+        ],
+        cta: "Contratar VIP Executive",
+        popular: false,
+        isVip: true,
+        badge: "VIP Executivo",
+      },
+      {
+        name: "VIP Diamond",
+        price: "R$ 9.990",
+        period: "/mês",
+        dataLimit: "Até 15 TB",
+        sourcesLimit: "Fontes Ilimitadas",
+        desc: "O pacote supremo com DPO dedicado 24/7, infraestrutura isolada e concierge.",
+        features: [
+          "Fontes de dados e modelos de IA ilimitados (até 15 TB)",
+          "DPO dedicado 24/7 com canal direto e exclusivo",
+          "Auditoria contínua em tempo real de LLMs proprietários",
+          "Sala de crise prioritária para incidentes com a ANPD",
+          "SLA de atendimento de emergência em até 1 hora",
+          "Deploy em infraestrutura dedicada com isolamento físico",
+          "Consultoria executiva quinzenal com o board executivo",
+        ],
+        cta: "Contratar VIP Diamond",
+        popular: true,
+        isVip: true,
+        badge: "Mais Exclusivo",
+      },
+      {
+        name: "VIP Enterprise Black",
+        price: "Sob Medida",
+        period: "",
+        dataLimit: "Volume Ilimitado",
+        sourcesLimit: "Fontes Ilimitadas",
+        desc: "Squad dedicada multidisciplinar com cobertura jurídica e pentests contínuos.",
+        features: [
+          "Squad dedicada (DPO, Advogado LGPD, Especialista Sec, Cientista IA)",
+          "Pentests e testes de invasão contínuos em ambientes de IA",
+          "Adequação internacional (LGPD, GDPR, CCPA, AI Act Europeu)",
+          "Apoio presencial em auditorias regulatórias externas",
+          "Seguro cibernético assistido e homologado",
+        ],
+        cta: "Falar com Consultor VIP",
+        popular: false,
+        isVip: true,
+        badge: "Personalizado",
+      },
+    ],
+  },
+
+  grande: {
+    monthly: [
+      {
+        name: "Enterprise Scale",
+        price: "R$ 7.900",
+        period: "/mês",
+        dataLimit: "Até 20 TB",
+        sourcesLimit: "50 fontes",
+        desc: "Para corporações com múltiplos data lakes, nuvens híbridas e IA.",
+        features: [
+          "Até 50 fontes conectadas (até 20 TB de dados)",
+          "Monitoramento multi-cloud contínuo (AWS, Azure, GCP)",
+          "30 usuários corporativos com SSO / SAML integrado",
+          "Auditoria contínua de viés e privacidade em pipelines de IA",
+          "SLA corporativo garantido de 2 horas",
+        ],
+        cta: "Contratar Enterprise Scale",
+        popular: false,
+      },
+      {
+        name: "Enterprise Sovereign",
+        price: "R$ 14.900",
+        period: "/mês",
+        dataLimit: "Volume Ilimitado",
+        sourcesLimit: "Fontes Ilimitadas",
+        desc: "Solução soberana com deploy em nuvem privada ou on-premises para dados sensíveis.",
+        features: [
+          "Fontes de dados e modelos de IA ilimitados (Volume Ilimitado)",
+          "Deploy dedicado em Nuvem Privada (VPC) ou On-Premises",
+          "Isolamento físico e criptografia com HSM dedicado",
+          "Auditoria customizada de LLMs proprietários",
+          "Usuários corporativos ilimitados",
+          "Integração bidirecional SIEM / SOC (Splunk, Sentinel)",
+          "SLA de emergência em até 1 hora",
+        ],
+        cta: "Contratar Enterprise Sovereign",
+        popular: true,
+        badge: "Recomendado para Enterprise",
+      },
+      {
+        name: "Enterprise Conglomerate",
+        price: "Sob Consulta",
+        period: "",
+        dataLimit: "Multi-CNPJ Ilimitado",
+        sourcesLimit: "Fontes Ilimitadas",
+        desc: "Para holdings, bancos e grupos econômicos com múltiplas subsidiárias.",
+        features: [
+          "Governança unificada multi-tenancy para múltiplas empresas",
+          "Gestão centralizada de conformidade por CNPJ/subsidiária",
+          "Adequação regulatória para BACEN, CVM, ANS e ANPD",
+          "DPO e equipe técnica dedicados in-company",
+          "Consultoria executiva e comitê de privacidade",
+        ],
+        cta: "Falar com Consultor Corporativo",
+        popular: false,
+      },
+    ],
+    yearly: [
+      {
+        name: "Enterprise Scale Anual",
+        price: "R$ 6.320",
+        period: "/mês",
+        dataLimit: "Até 20 TB",
+        sourcesLimit: "50 fontes",
+        savings: "Economize 20%",
+        desc: "Capacidade de grande porte com expressiva redução no contrato anual.",
+        features: [
+          "Até 50 fontes de dados (até 20 TB)",
+          "Monitoramento multi-cloud e SSO integrado",
+          "Economia de R$ 18.960 por ano",
+        ],
+        cta: "Iniciar Scale Anual",
+        popular: false,
+      },
+      {
+        name: "Enterprise Sovereign Anual",
+        price: "R$ 11.900",
+        period: "/mês",
+        dataLimit: "Volume Ilimitado",
+        sourcesLimit: "Fontes Ilimitadas",
+        savings: "Economize 20%",
+        badge: "Melhor Opção Enterprise",
+        popular: true,
+        desc: "Deploy soberano e fontes ilimitadas com economia anual recorde.",
+        features: [
+          "Fontes e dados ilimitados (Nuvem Privada / On-Prem)",
+          "Auditoria de LLMs proprietários e usuários ilimitados",
+          "Integração completa SIEM e SLA de 1h",
+          "Economia de R$ 36.000 por ano",
+        ],
+        cta: "Contratar Sovereign Anual",
+      },
+      {
+        name: "Enterprise Conglomerate Anual",
+        price: "Sob Consulta",
+        period: "",
+        dataLimit: "Multi-CNPJ Ilimitado",
+        sourcesLimit: "Fontes Ilimitadas",
+        savings: "Condições Plurianuais",
+        desc: "Contrato corporativo plurianual com tarifas exclusivas para holdings.",
+        features: [
+          "Governança multi-empresas e multi-CNPJ",
+          "Deploy customizado com SLA de 30 minutos",
+          "Equipe de suporte dedicada 24/7",
+        ],
+        cta: "Falar com Consultor Corporativo",
+        popular: false,
+      },
+    ],
+    vip: [
+      {
+        name: "VIP Titanium Enterprise",
+        price: "R$ 12.900",
+        period: "/mês",
+        dataLimit: "Até 30 TB",
+        sourcesLimit: "Fontes Ilimitadas",
+        isVip: true,
+        badge: "DPO Full-Time",
+        desc: "DPO dedicado em tempo integral para conduzir privacidade e IA corporativa.",
+        features: [
+          "Fontes ilimitadas (até 30 TB)",
+          "DPO executivo dedicado full-time para sua organização",
+          "Auditoria contínua de clusters e agentes de IA",
+          "Elaboração e defesa de laudos técnicos perante a ANPD",
+          "Canal direto de emergência via WhatsApp executivo",
+          "SLA prioritário de 1 hora",
+        ],
+        cta: "Contratar VIP Titanium",
+        popular: false,
+      },
+      {
+        name: "VIP Sovereign Dedicated",
+        price: "R$ 19.900",
+        period: "/mês",
+        dataLimit: "Big Data Ilimitado",
+        sourcesLimit: "Fontes Ilimitadas",
+        isVip: true,
+        badge: "Mais Exclusivo Enterprise",
+        popular: true,
+        desc: "A mais alta patente de segurança, soberania de dados, governança de IA e concierge executivo.",
+        features: [
+          "Volume ilimitado em infraestrutura física dedicada",
+          "Sala de crise permanente com plantão de incidentes 24/7",
+          "Comitê executivo quinzenal com conselho de administração",
+          "Auditoria ética e técnica de modelos de IA de última geração",
+          "SLA de emergência crítica em até 30 minutos",
+        ],
+        cta: "Contratar VIP Sovereign",
+      },
+      {
+        name: "VIP Global Black",
+        price: "Personalizado",
+        period: "",
+        dataLimit: "Escala Global",
+        sourcesLimit: "Fontes Ilimitadas",
+        isVip: true,
+        badge: "Holding & Multi-Regulação",
+        desc: "Operação internacional com adequação LGPD, GDPR, CCPA e AI Act com squad dedicada.",
+        features: [
+          "Squad multidisciplinar presencial e remota dedicada",
+          "Pentests e testes de intrusão contínuos em pipelines de IA",
+          "Adequação global multi-jurisdição (Brasil, EUA, Europa)",
+          "Seguro cibernético assistido e garantido em apólice",
+          "Gestão de crise executiva de imagem e reputação",
+        ],
+        cta: "Agendar Reunião VIP Global",
+        popular: false,
+      },
+    ],
+  },
+};
+
+const getComparisonMatrixByTier = (tier: CompanyTier) => [
+  {
+    feature: "Volume Máximo de Dados",
+    starter: tier === "pequeno" ? "250 GB" : tier === "medio" ? "1.5 TB" : "20 TB",
+    pro: tier === "pequeno" ? "500 GB" : tier === "medio" ? "5 TB" : "Volume Ilimitado",
+    vip: tier === "pequeno" ? "1 TB a 3 TB" : tier === "medio" ? "15 TB" : "Big Data Soberano",
+  },
+  {
+    feature: "Fontes de Dados Conectadas",
+    starter: tier === "pequeno" ? "2 fontes" : tier === "medio" ? "4 fontes" : "50 fontes",
+    pro: tier === "pequeno" ? "5 fontes" : tier === "medio" ? "12 fontes" : "Ilimitadas",
+    vip: "Ilimitadas + Clusters IA",
+  },
+  {
+    feature: "Auditoria de IA e Viés",
+    starter: tier === "pequeno" ? "Não incluso" : "Semanal",
+    pro: "Tempo Real 24/7",
+    vip: "Modelos Proprietários & LLMs",
+  },
+  {
+    feature: "Encarregado DPO Dedicado",
+    starter: "Não",
+    pro: tier === "pequeno" ? "Suporte básico" : "Suporte prioritário",
+    vip: tier === "pequeno" ? "10h a 20h/mês" : "DPO Dedicado 24/7 WhatsApp",
+  },
+  {
+    feature: "SLA de Suporte",
+    starter: "24 horas",
+    pro: tier === "pequeno" ? "6 horas" : tier === "medio" ? "4 horas" : "1 hora",
+    vip: tier === "pequeno" ? "2 horas" : tier === "medio" ? "1 hora" : "30 minutos",
+  },
+  {
+    feature: "Deploy Privado / On-Prem",
+    starter: "Não",
+    pro: "Não",
+    vip: "Sim + Isolamento Físico",
+  },
+];
 
 const toolSuggestions = {
   encryption: [
@@ -431,6 +930,11 @@ const faqs = [
       "O PRISMA ONE é uma plataforma SaaS B2B de privacidade, segurança da informação, conformidade com a LGPD e governança/auditoria de Inteligência Artificial para empresas de todos os portes.",
   },
   {
+    question: "Como os planos mudam dependendo do porte e volume de dados da empresa?",
+    answer:
+      "A plataforma oferece planos ajustados para três faixas: Pequeno Porte/PME (até 500 GB), Médio Porte (500 GB a 5 TB) e Grande Porte/Enterprise (+5 TB). Os limites de fontes de dados conectadas, capacidades de armazenamento, SLAs de atendimento e modalidades de DPO são calculados de acordo com a escala da sua empresa.",
+  },
+  {
     question: "Como o PRISMA ONE audita modelos de IA?",
     answer:
       "Avaliamos fluxos de dados consumidos no treinamento e inferência, detectando a presença de dados pessoais não autorizados, risco de vazamento via prompts e discrepâncias estatísticas que caracterizam viés algorítmico.",
@@ -441,29 +945,54 @@ const faqs = [
       "Sim. A arquitetura do PRISMA ONE emprega criptografia em repouso e em trânsito, isolamento rígido de multi-tenancy via Row Level Security (RLS) e não compartilha dados de clientes com terceiros.",
   },
   {
-    question: "A plataforma auxilia no atendimento a requisições de titulares da LGPD?",
+    question: "Como funcionam os Planos VIP com DPO Dedicado?",
     answer:
-      "Sim. O PRISMA ONE possui controles específicos para catalogar o inventário de dados pessoais, agilizando respostas a titulares e gerando o Relatório de Impacto à Proteção de Dados (RIPD).",
+      "Os planos VIP oferecem atendimento concierge exclusivo, canal direto via WhatsApp/Slack corporativo com tempo de resposta em até 1h, e apoio completo de um DPO sênior para auditorias da ANPD e governança de IA.",
   },
-  {
-    question: "Posso testar antes de contratar?",
-    answer:
-      "Sim, você pode criar uma conta corporativa gratuitamente e executar simulações de análise de dados no ambiente de testes da plataforma.",
-  },
+];
+
+type TabId = "inicio" | "problema" | "modulos" | "ferramentas" | "como-funciona" | "planos" | "faq";
+
+const navTabs: { id: TabId; label: string }[] = [
+  { id: "inicio", label: "Início" },
+  { id: "problema", label: "O Problema" },
+  { id: "modulos", label: "Módulos" },
+  { id: "ferramentas", label: "Ferramentas" },
+  { id: "como-funciona", label: "Como Funciona" },
+  { id: "planos", label: "Planos" },
+  { id: "faq", label: "Dúvidas" },
 ];
 
 function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly" | "vip">("monthly");
+  const [companyTier, setCompanyTier] = useState<CompanyTier>("medio");
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("monthly");
   const [toolCategory, setToolCategory] = useState<"encryption" | "monitoring" | "access" | "backup">("encryption");
+  const [activeTab, setActiveTab] = useState<TabId>("inicio");
+
+  const handleTabChange = (tabId: TabId) => {
+    setActiveTab(tabId);
+    setMobileMenuOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  };
+
+  const currentTierData = tierMeta[companyTier];
+  const activePlans = pricingPlansByTier[companyTier][billingPeriod];
+  const dynamicComparison = getComparisonMatrixByTier(companyTier);
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
       {/* Header / Navbar */}
       <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => handleTabChange("inicio")}
+            className="flex items-center gap-3 text-left focus:outline-hidden"
+          >
             <div
               className="flex size-10 items-center justify-center rounded-xl shadow-md"
               style={{
@@ -474,46 +1003,35 @@ function Landing() {
               <BarChart3 className="size-5 text-primary-foreground" />
             </div>
             <span className="text-xl font-bold tracking-tight text-foreground">PRISMA ONE</span>
-          </Link>
+          </button>
 
-          {/* Desktop Navigation */}
-          <nav aria-label="Navegação Principal" className="hidden md:flex md:items-center md:gap-7">
-            <a
-              href="#problema"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              O Problema
-            </a>
-            <a
-              href="#modulos"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Módulos
-            </a>
-            <a
-              href="#ferramentas"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Ferramentas
-            </a>
-            <a
-              href="#como-funciona"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Como Funciona
-            </a>
-            <a
-              href="#pricing"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Planos
-            </a>
-            <a
-              href="#faq"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Dúvidas
-            </a>
+          {/* Desktop Navigation Tabs */}
+          <nav aria-label="Abas da Plataforma" className="hidden md:flex md:items-center md:gap-1.5">
+            {navTabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              const isPlanTab = tab.id === "planos";
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabChange(tab.id)}
+                  className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-all ${
+                    isActive
+                      ? isPlanTab
+                        ? "bg-primary text-primary-foreground font-semibold shadow-xs ring-1 ring-primary/30"
+                        : "bg-primary/10 text-primary font-semibold shadow-xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                  }`}
+                >
+                  {tab.label}
+                  {isPlanTab && (
+                    <span className="ml-1.5 rounded-full bg-warning/20 text-warning text-[10px] px-1.5 py-0.2 font-bold">
+                      Sob Medida
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           <div className="hidden md:flex md:items-center md:gap-3">
@@ -538,28 +1056,30 @@ function Landing() {
 
         {/* Mobile menu dropdown */}
         {mobileMenuOpen && (
-          <div className="border-t border-border bg-background px-4 py-5 md:hidden space-y-3">
-            <div className="flex flex-col gap-2.5">
-              {["#problema", "#modulos", "#ferramentas", "#como-funciona", "#pricing", "#faq"].map((href) => (
-                <a
-                  key={href}
-                  href={href}
-                  className="text-sm font-medium text-muted-foreground hover:text-foreground py-1"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {href === "#problema"
-                    ? "O Problema"
-                    : href === "#modulos"
-                      ? "Módulos"
-                      : href === "#ferramentas"
-                        ? "Ferramentas"
-                        : href === "#como-funciona"
-                          ? "Como Funciona"
-                          : href === "#pricing"
-                            ? "Planos"
-                            : "Dúvidas"}
-                </a>
-              ))}
+          <div className="border-t border-border bg-background px-4 py-4 md:hidden space-y-3">
+            <div className="flex flex-col gap-1.5">
+              {navTabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleTabChange(tab.id)}
+                    className={`flex items-center justify-between text-left text-sm font-medium rounded-lg px-3 py-2 transition-colors ${
+                      isActive
+                        ? "bg-primary text-primary-foreground font-semibold"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    {tab.id === "planos" && (
+                      <span className="rounded-full bg-warning/20 text-warning text-[10px] px-2 py-0.5 font-bold">
+                        Por Porte & Volume
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
             <div className="pt-3 border-t border-border flex flex-col gap-2">
               <Button asChild variant="outline" className="w-full">
@@ -577,110 +1097,121 @@ function Landing() {
         )}
       </header>
 
-      <main>
-        {/* HERO SECTION */}
-        <section className="relative overflow-hidden px-4 py-20 sm:px-6 lg:px-8 lg:py-28 grid-bg">
-          <div className="mx-auto max-w-7xl grid gap-14 lg:grid-cols-12 lg:gap-8 items-center">
-            <div className="lg:col-span-7 text-left space-y-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
-                <ShieldCheck className="size-3.5" />
-                SaaS Corporativo · LGPD · Governança de IA
-              </div>
-
-              <div className="space-y-4">
-                <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl text-foreground leading-[1.05]">
-                  PRISMA ONE
-                </h1>
-                <p className="text-2xl font-semibold text-gradient sm:text-3xl">
-                  Privacidade inteligente para um futuro seguro.
-                </p>
-              </div>
-
-              <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-                Monitore dados, reduza riscos, comprove conformidade com a LGPD e tenha controle
-                sobre o uso de <strong>Inteligência Artificial</strong> em toda a sua empresa.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 pt-2">
-                <Button asChild size="lg" className="h-13 px-8 font-bold gap-2 shadow-md text-base">
-                  <Link to="/auth">
-                    Começar agora
-                    <ArrowRight className="size-5" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="h-13 px-8 text-base">
-                  <Link to="/auth">Entrar</Link>
-                </Button>
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-success" /> Multi-tenancy isolado
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-success" /> Alinhado à ANPD
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 text-success" /> Auditoria de Viés em IA
-                </span>
-              </div>
-            </div>
-
-            {/* Dashboard Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="surface-card rounded-2xl border border-border/80 p-6 shadow-2xl space-y-5">
-                <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="size-3 rounded-full bg-destructive" />
-                    <div className="size-3 rounded-full bg-warning" />
-                    <div className="size-3 rounded-full bg-success" />
+      {/* Main Content Rendered by Active Tab */}
+      <main className="min-h-[75vh]">
+        {/* ABA: INÍCIO */}
+        {activeTab === "inicio" && (
+          <div className="space-y-16 py-12">
+            <section className="relative overflow-hidden px-4 sm:px-6 lg:px-8 grid-bg">
+              <div className="mx-auto max-w-7xl grid gap-14 lg:grid-cols-12 lg:gap-8 items-center">
+                <div className="lg:col-span-7 text-left space-y-7">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
+                    <ShieldCheck className="size-3.5" />
+                    SaaS Corporativo · LGPD · Governança de IA
                   </div>
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    PRISMA ONE · Painel Corporativo
-                  </span>
+
+                  <div className="space-y-4">
+                    <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl text-foreground leading-[1.05]">
+                      PRISMA ONE
+                    </h1>
+                    <p className="text-2xl font-semibold text-gradient sm:text-3xl">
+                      Privacidade inteligente para um futuro seguro.
+                    </p>
+                  </div>
+
+                  <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
+                    Monitore dados, reduza riscos, comprove conformidade com a LGPD e tenha controle
+                    sobre o uso de <strong>Inteligência Artificial</strong> em toda a sua empresa.
+                  </p>
+
+                  <div className="flex flex-col sm:flex-row gap-4 pt-2">
+                    <Button asChild size="lg" className="h-13 px-8 font-bold gap-2 shadow-md text-base">
+                      <Link to="/auth">
+                        Começar agora
+                        <ArrowRight className="size-5" />
+                      </Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="h-13 px-8 text-base font-semibold"
+                      onClick={() => handleTabChange("planos")}
+                    >
+                      Ver Planos por Porte
+                    </Button>
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <CheckCircle2 className="size-4 text-success" /> Multi-tenancy isolado
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <CheckCircle2 className="size-4 text-success" /> Alinhado à ANPD
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <CheckCircle2 className="size-4 text-success" /> Planos sob medida para seu porte
+                    </span>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { label: "Score LGPD", value: "98%", sub: "24 de 26 controles", tone: "text-success" },
-                    { label: "Riscos Críticos", value: "0", sub: "Sob monitoramento", tone: "text-foreground" },
-                    { label: "Dados Monitorados", value: "2.45 TB", sub: "24h contínuas", tone: "text-foreground" },
-                    { label: "Modelos de IA", value: "12", sub: "100% auditados", tone: "text-primary" },
-                  ].map((kpi) => (
-                    <div key={kpi.label} className="rounded-xl border border-border bg-secondary/30 p-3.5">
-                      <p className="text-[11px] text-muted-foreground">{kpi.label}</p>
-                      <p className={`text-2xl font-bold mt-1 ${kpi.tone}`}>{kpi.value}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{kpi.sub}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="rounded-xl border border-border/80 bg-background/50 p-4 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-foreground">Prioridades de Hoje</span>
-                    <span className="text-[10px] text-muted-foreground">31/08/2026</span>
-                  </div>
-                  <div className="space-y-1.5 text-xs">
-                    {[
-                      { label: "3 riscos críticos identificados", tone: "text-destructive" },
-                      { label: "4 evidências de conformidade pendentes", tone: "text-warning" },
-                      { label: "2 avaliações de IA aguardando revisão", tone: "text-primary" },
-                    ].map((item) => (
-                      <div key={item.label} className="flex items-center gap-2 rounded-lg bg-secondary/60 p-2">
-                        <Bell className="size-3 shrink-0 text-muted-foreground" />
-                        <span className={`truncate font-medium ${item.tone}`}>{item.label}</span>
+                {/* Dashboard Preview Card */}
+                <div className="lg:col-span-5">
+                  <div className="surface-card rounded-2xl border border-border/80 p-6 shadow-2xl space-y-5">
+                    <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="size-3 rounded-full bg-destructive" />
+                        <div className="size-3 rounded-full bg-warning" />
+                        <div className="size-3 rounded-full bg-success" />
                       </div>
-                    ))}
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        PRISMA ONE · Painel Corporativo
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        { label: "Score LGPD", value: "98%", sub: "24 de 26 controles", tone: "text-success" },
+                        { label: "Riscos Críticos", value: "0", sub: "Sob monitoramento", tone: "text-foreground" },
+                        { label: "Dados Monitorados", value: "2.45 TB", sub: "24h contínuas", tone: "text-foreground" },
+                        { label: "Modelos de IA", value: "12", sub: "100% auditados", tone: "text-primary" },
+                      ].map((kpi) => (
+                        <div key={kpi.label} className="rounded-xl border border-border bg-secondary/30 p-3.5">
+                          <p className="text-[11px] text-muted-foreground">{kpi.label}</p>
+                          <p className={`text-2xl font-bold mt-1 ${kpi.tone}`}>{kpi.value}</p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">{kpi.sub}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rounded-xl border border-border/80 bg-background/50 p-4 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-foreground">Prioridades de Hoje</span>
+                        <span className="text-[10px] text-muted-foreground">31/08/2026</span>
+                      </div>
+                      <div className="space-y-1.5 text-xs">
+                        {[
+                          { label: "3 riscos críticos identificados", tone: "text-destructive" },
+                          { label: "4 evidências de conformidade pendentes", tone: "text-warning" },
+                          { label: "2 avaliações de IA aguardando revisão", tone: "text-primary" },
+                        ].map((item) => (
+                          <div key={item.label} className="flex items-center gap-2 rounded-lg bg-secondary/60 p-2">
+                            <Bell className="size-3 shrink-0 text-muted-foreground" />
+                            <span className={`truncate font-medium ${item.tone}`}>{item.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
           </div>
-        </section>
+        )}
 
-        {/* PROBLEMA SECTION */}
-        <section id="problema" className="border-t border-border/60 bg-secondary/15 py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* ABA: O PROBLEMA */}
+        {activeTab === "problema" && (
+          <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
               <h2 className="text-xs font-bold uppercase tracking-widest text-destructive">
                 Os Desafios Reais das Empresas
@@ -689,7 +1220,7 @@ function Landing() {
                 Sem visibilidade, não há proteção. Sem evidências, não há conformidade.
               </p>
               <p className="text-base text-muted-foreground">
-                Esses são os problemas que levam empresas a multas milionárias e crises de reputação.
+                Esses são os problemas que levam empresas a multas milionárias da ANPD e graves crises de reputação.
               </p>
             </div>
 
@@ -707,217 +1238,71 @@ function Landing() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
 
-        {/* TOOL SUGGESTIONS SECTION */}
-        <section id="ferramentas" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-warning">
-              Ferramentas Recomendadas
-            </h2>
-            <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
-              Proteja seus dados com as melhores ferramentas do mercado
-            </p>
-            <p className="text-base text-muted-foreground">
-              Se sua empresa está com risco de exposição de dados, estas ferramentas podem ajudar a mitigar o problema.
-            </p>
-          </div>
-
-          {/* Tool Category Toggle */}
-          <div className="flex justify-center mb-10">
-            <div className="inline-flex rounded-lg border border-border/80 bg-secondary/30 p-1">
-              <button
-                type="button"
-                onClick={() => setToolCategory("encryption")}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                  toolCategory === "encryption"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Criptografia
-              </button>
-              <button
-                type="button"
-                onClick={() => setToolCategory("monitoring")}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                  toolCategory === "monitoring"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Monitoramento
-              </button>
-              <button
-                type="button"
-                onClick={() => setToolCategory("access")}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                  toolCategory === "access"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Controle de Acesso
-              </button>
-              <button
-                type="button"
-                onClick={() => setToolCategory("backup")}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                  toolCategory === "backup"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Backup
-              </button>
+            <div className="mt-12 rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <h4 className="font-bold text-foreground text-base">
+                  Evite multas de até 2% do faturamento ou R$ 50 milhões
+                </h4>
+                <p className="text-xs text-muted-foreground mt-1">
+                  O PRISMA ONE automatiza a governança de dados e auditoria de IA para blindar sua operação.
+                </p>
+              </div>
+              <Button onClick={() => handleTabChange("planos")} className="shrink-0 font-semibold shadow-xs">
+                Ver Planos Disponíveis
+              </Button>
             </div>
-          </div>
+          </section>
+        )}
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {toolSuggestions[toolCategory].map((tool) => (
-              <div
-                key={tool.name}
-                className="surface-card rounded-2xl border border-border/80 p-6 transition-all hover:border-primary/50 hover:shadow-lg space-y-4 text-left"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <tool.icon className="size-5" />
-                  </div>
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    {tool.category}
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-base font-semibold text-foreground">{tool.name}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{tool.description}</p>
-                </div>
-                <a
-                  href={tool.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-                >
-                  Saiba mais
-                  <ChevronRight className="size-4" />
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* MÓDULOS SECTION */}
-        <section id="modulos" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
-              Módulos da Plataforma
-            </h2>
-            <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
-              Tudo o que sua organização precisa em um só lugar
-            </p>
-            <p className="text-base text-muted-foreground">
-              Três grandes pilares que cobrem desde o inventário de dados até a governança de IA.
-            </p>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-3">
-            {modules.map((mod) => (
-              <div
-                key={mod.category}
-                className="surface-card rounded-2xl border border-border/80 p-7 space-y-5 text-left hover:border-primary/40 transition-all hover:shadow-lg"
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`flex size-12 items-center justify-center rounded-xl ${mod.bg} ${mod.color}`}>
-                    <mod.icon className="size-6" />
-                  </div>
-                  <h3 className={`text-lg font-bold ${mod.color}`}>{mod.category}</h3>
-                </div>
-                <ul className="space-y-2.5">
-                  {mod.items.map((item) => (
-                    <li key={item} className="flex items-center gap-2.5 text-sm text-muted-foreground">
-                      <Check className={`size-4 shrink-0 ${mod.color}`} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* FEATURES SECTION */}
-        <section className="border-t border-border/60 bg-secondary/15 py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
+        {/* ABA: MÓDULOS */}
+        {activeTab === "modulos" && (
+          <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-16">
+            <div className="text-center max-w-3xl mx-auto space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
-                Recursos Avançados
+                Módulos da Plataforma
               </h2>
               <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
-                Arquitetura corporativa robusta
+                Tudo o que sua organização precisa em um só lugar
               </p>
               <p className="text-base text-muted-foreground">
-                Desenhado para DPOs, engenheiros de segurança e gestores de tecnologia.
+                Três grandes pilares que cobrem desde o inventário de dados até a governança ética de IA.
               </p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {features.map((item) => (
+            <div className="grid gap-6 lg:grid-cols-3">
+              {modules.map((mod) => (
                 <div
-                  key={item.title}
-                  className="surface-card rounded-2xl border border-border/80 p-6 transition-all hover:border-primary/50 hover:shadow-lg space-y-3 text-left"
+                  key={mod.category}
+                  className="surface-card rounded-2xl border border-border/80 p-7 space-y-5 text-left hover:border-primary/40 transition-all hover:shadow-lg"
                 >
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <item.icon className="size-5" />
+                  <div className="flex items-center gap-3">
+                    <div className={`flex size-12 items-center justify-center rounded-xl ${mod.bg} ${mod.color}`}>
+                      <mod.icon className="size-6" />
+                    </div>
+                    <h3 className={`text-lg font-bold ${mod.color}`}>{mod.category}</h3>
                   </div>
-                  <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+                  <ul className="space-y-2.5">
+                    {mod.items.map((item) => (
+                      <li key={item} className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                        <Check className={`size-4 shrink-0 ${mod.color}`} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
-          </div>
-        </section>
 
-        {/* HOW IT WORKS SECTION */}
-        <section id="como-funciona" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
-              Metodologia
-            </h2>
-            <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
-              Como o PRISMA ONE protege sua operação
-            </p>
-            <p className="text-base text-muted-foreground">
-              Fluxo contínuo de 3 etapas para eliminar vulnerabilidades de dados e riscos de IA.
-            </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-3">
-            {howItWorks.map((step) => (
-              <div
-                key={step.step}
-                className="surface-card rounded-2xl border border-border p-6 relative text-left space-y-3"
-              >
-                <span className="text-3xl font-extrabold text-primary/40 font-mono">
-                  {step.step}
-                </span>
-                <h3 className="text-lg font-semibold text-foreground">{step.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* LGPD & IA HIGHLIGHT */}
-        <section className="border-t border-border/60 bg-secondary/15 py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            {/* LGPD & IA Highlights */}
             <div className="surface-card rounded-3xl border border-border/80 p-8 sm:p-12 shadow-xl grid gap-8 lg:grid-cols-2 items-center">
               <div className="space-y-5 text-left">
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-success/15 px-2.5 py-1 text-xs font-bold text-success">
                   <CheckCircle2 className="size-3.5" /> 100% Adequado à Legislação Brasileira
                 </span>
-                <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   Conformidade LGPD & Governança Ética de Inteligência Artificial
-                </h2>
+                </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   A regulação de privacidade e o Marco Legal da IA exigem comprovação técnica de que
                   os dados de clientes e colaboradores são manipulados de forma legal, segura e não
@@ -937,15 +1322,15 @@ function Landing() {
                     <span>Relatórios de Impacto à Proteção de Dados (RIPD/DPIA) pré-configurados</span>
                   </li>
                 </ul>
-                <Button asChild className="mt-2 font-semibold">
-                  <Link to="/auth">Cadastre sua Empresa</Link>
+                <Button onClick={() => handleTabChange("planos")} className="mt-2 font-semibold">
+                  Escolher um Plano para seu Porte
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-border bg-secondary/40 p-6 space-y-4">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+              <div className="rounded-2xl border border-border bg-secondary/40 p-6 space-y-4 text-left">
+                <h4 className="text-sm font-semibold uppercase tracking-wider text-foreground">
                   Indicadores de Governança
-                </h3>
+                </h4>
                 <div className="space-y-3 text-xs">
                   {[
                     { label: "Mapeamento de Dados Pessoais", value: "100% Concluído", tone: "text-success" },
@@ -961,137 +1346,468 @@ function Landing() {
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* PRICING SECTION */}
-        <section id="pricing" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
-              Planos e Preços
-            </h2>
-            <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
-              Investimento sob medida para o tamanho da sua empresa
-            </p>
-            <p className="text-base text-muted-foreground">
-              Transparência total, sem custos ocultos e com suporte especializado para DPOs.
-            </p>
-          </div>
-
-          {/* Billing Toggle */}
-          <div className="flex justify-center mb-10">
-            <div className="inline-flex rounded-lg border border-border/80 bg-secondary/30 p-1">
-              <button
-                type="button"
-                onClick={() => setBillingPeriod("monthly")}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                  billingPeriod === "monthly"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Mensal
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingPeriod("yearly")}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                  billingPeriod === "yearly"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Anual
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingPeriod("vip")}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                  billingPeriod === "vip"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                VIP
-              </button>
+        {/* ABA: FERRAMENTAS */}
+        {activeTab === "ferramentas" && (
+          <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto space-y-3 mb-10">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-warning">
+                Ferramentas Recomendadas
+              </h2>
+              <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
+                Proteja seus dados com as melhores ferramentas do mercado
+              </p>
+              <p className="text-base text-muted-foreground">
+                Se sua empresa está com risco de exposição de dados, estas ferramentas integradas auxiliam na mitigação contínua.
+              </p>
             </div>
-          </div>
 
-          {billingPeriod === "yearly" && (
-            <div className="text-center mb-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 border border-success/30 px-3 py-1 text-xs font-semibold text-success">
-                <Check className="size-3" />
-                Economize 20% ao contratar anualmente
-              </span>
-            </div>
-          )}
-
-          <div className="grid gap-8 md:grid-cols-3 items-stretch">
-            {pricingPlans[billingPeriod].map((plan) => (
-              <div
-                key={plan.name}
-                className={`surface-card rounded-2xl border p-7 flex flex-col justify-between relative ${
-                  plan.popular
-                    ? "border-primary shadow-xl ring-2 ring-primary/20"
-                    : "border-border/80"
-                }`}
-              >
-                {plan.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-[11px] font-bold text-primary-foreground uppercase tracking-wider">
-                    Mais Escolhido
-                  </span>
-                )}
-                {plan.savings && (
-                  <span className="absolute -top-3 right-4 rounded-full bg-success px-3 py-0.5 text-[11px] font-bold text-success-foreground uppercase tracking-wider">
-                    {plan.savings}
-                  </span>
-                )}
-                <div className="space-y-4 text-left">
-                  <div>
-                    <h3 className="text-xl font-bold text-foreground">{plan.name}</h3>
-                    <p className="text-xs text-muted-foreground mt-1">{plan.desc}</p>
-                  </div>
-
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-foreground">{plan.price}</span>
-                    <span className="text-xs text-muted-foreground">{plan.period}</span>
-                  </div>
-
-                  <hr className="border-border/60" />
-
-                  <ul className="space-y-2.5 text-xs text-muted-foreground">
-                    {plan.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2">
-                        <Check className="size-4 text-success shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-8">
-                  <Button
-                    asChild
-                    variant={plan.popular ? "default" : "outline"}
-                    className="w-full font-semibold"
+            {/* Tool Category Toggle */}
+            <div className="flex justify-center mb-10">
+              <div className="inline-flex rounded-lg border border-border/80 bg-secondary/30 p-1">
+                {(
+                  [
+                    { id: "encryption", label: "Criptografia" },
+                    { id: "monitoring", label: "Monitoramento" },
+                    { id: "access", label: "Controle de Acesso" },
+                    { id: "backup", label: "Backup" },
+                  ] as const
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setToolCategory(cat.id)}
+                    className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                      toolCategory === cat.id
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
                   >
-                    <Link to="/auth">{plan.cta}</Link>
-                  </Button>
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {toolSuggestions[toolCategory].map((tool) => (
+                <div
+                  key={tool.name}
+                  className="surface-card rounded-2xl border border-border/80 p-6 transition-all hover:border-primary/50 hover:shadow-lg space-y-4 text-left"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <tool.icon className="size-5" />
+                    </div>
+                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                      {tool.category}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-base font-semibold text-foreground">{tool.name}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{tool.description}</p>
+                  </div>
+                  <a
+                    href={tool.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                  >
+                    Saiba mais
+                    <ChevronRight className="size-4" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ABA: COMO FUNCIONA */}
+        {activeTab === "como-funciona" && (
+          <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-16">
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
+                Metodologia & Arquitetura
+              </h2>
+              <p className="text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
+                Como o PRISMA ONE protege sua operação
+              </p>
+              <p className="text-base text-muted-foreground">
+                Fluxo contínuo de 3 etapas para eliminar vulnerabilidades de dados e riscos de IA.
+              </p>
+            </div>
+
+            <div className="grid gap-8 md:grid-cols-3">
+              {howItWorks.map((step) => (
+                <div
+                  key={step.step}
+                  className="surface-card rounded-2xl border border-border p-6 relative text-left space-y-3"
+                >
+                  <span className="text-3xl font-extrabold text-primary/40 font-mono">
+                    {step.step}
+                  </span>
+                  <h3 className="text-lg font-semibold text-foreground">{step.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Features Grid */}
+            <div className="pt-8">
+              <div className="text-center max-w-3xl mx-auto space-y-2 mb-10">
+                <h3 className="text-2xl font-bold text-foreground">Arquitetura Corporativa Robusta</h3>
+                <p className="text-sm text-muted-foreground">
+                  Desenhado para DPOs, engenheiros de segurança da informação e gestores de tecnologia.
+                </p>
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {features.map((item) => (
+                  <div
+                    key={item.title}
+                    className="surface-card rounded-2xl border border-border/80 p-6 transition-all hover:border-primary/50 hover:shadow-lg space-y-3 text-left"
+                  >
+                    <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <item.icon className="size-5" />
+                    </div>
+                    <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="text-center pt-4">
+              <Button onClick={() => handleTabChange("planos")} size="lg" className="font-semibold shadow-md">
+                Ver Planos para Contratar
+              </Button>
+            </div>
+          </section>
+        )}
+
+        {/* ABA: PLANOS (POR PORTE, VOLUME DE DADOS E PERÍODO) */}
+        {activeTab === "planos" && (
+          <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-10">
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
+                <Crown className="size-3.5 text-warning" />
+                Planos Personalizados por Porte e Volume de Dados
+              </div>
+              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-foreground">
+                Planos Sob Medida Para Sua Empresa
+              </h2>
+              <p className="text-base text-muted-foreground">
+                Selecione o porte da sua organização e o volume de dados para visualizar planos otimizados para sua escala.
+              </p>
+            </div>
+
+            {/* SELETOR 1: PORTE DA EMPRESA & VOLUME DE DADOS */}
+            <div className="rounded-2xl border border-border/80 bg-secondary/20 p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-border/60 pb-3 text-left">
+                <div>
+                  <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <Building2 className="size-4 text-primary" />
+                    Qual é o porte e volume de dados da sua empresa?
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Os limites de fontes conectadas, armazenamento e SLAs se ajustam em tempo real.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-primary bg-primary/10 rounded-full px-3 py-1">
+                  {currentTierData.volume}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {(
+                  [
+                    {
+                      id: "pequeno",
+                      title: "Pequeno Porte / PME",
+                      colabs: "Até 50 colaboradores",
+                      volume: "Até 500 GB de dados",
+                      icon: Users,
+                    },
+                    {
+                      id: "medio",
+                      title: "Médio Porte",
+                      colabs: "51 a 250 colaboradores",
+                      volume: "500 GB a 5 TB de dados",
+                      icon: Layers,
+                    },
+                    {
+                      id: "grande",
+                      title: "Grande Porte / Enterprise",
+                      colabs: "Mais de 250 colaboradores",
+                      volume: "Mais de 5 TB (Big Data)",
+                      icon: HardDrive,
+                    },
+                  ] as const
+                ).map((item) => {
+                  const isSelected = companyTier === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setCompanyTier(item.id)}
+                      className={`p-4 rounded-xl border text-left transition-all relative ${
+                        isSelected
+                          ? "border-primary bg-primary/10 shadow-sm ring-2 ring-primary/20"
+                          : "border-border/80 bg-card hover:border-primary/40 hover:bg-secondary/40"
+                      }`}
+                    >
+                      {isSelected && (
+                        <span className="absolute top-2.5 right-2.5 flex size-2 rounded-full bg-primary" />
+                      )}
+                      <div className="flex items-center gap-2 mb-1">
+                        <item.icon
+                          className={`size-4 ${isSelected ? "text-primary" : "text-muted-foreground"}`}
+                        />
+                        <span
+                          className={`text-xs font-bold ${
+                            isSelected ? "text-primary" : "text-foreground"
+                          }`}
+                        >
+                          {item.title}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">{item.colabs}</p>
+                      <p className="text-[10px] font-semibold text-foreground/80 mt-1 flex items-center gap-1">
+                        <Database className="size-3 text-primary" />
+                        {item.volume}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* SELETOR 2: PERÍODO DE COBRANÇA (MENSAL, ANUAL, VIP) */}
+            <div className="flex flex-col items-center justify-center space-y-4">
+              <div className="inline-flex rounded-xl border border-border/80 bg-secondary/40 p-1.5 shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod("monthly")}
+                  className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+                    billingPeriod === "monthly"
+                      ? "bg-primary text-primary-foreground shadow-md"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                  }`}
+                >
+                  <CreditCard className="size-4" />
+                  Planos Mensais
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod("yearly")}
+                  className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+                    billingPeriod === "yearly"
+                      ? "bg-primary text-primary-foreground shadow-md"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                  }`}
+                >
+                  <Zap className="size-4 text-warning" />
+                  Planos Anuais
+                  <span className="rounded-full bg-success/20 px-2 py-0.5 text-[10px] font-bold text-success border border-success/30">
+                    -20% OFF
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod("vip")}
+                  className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+                    billingPeriod === "vip"
+                      ? "bg-gradient-to-r from-amber-500 to-yellow-400 text-black shadow-md font-bold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                  }`}
+                >
+                  <Crown className="size-4 text-amber-500" />
+                  Planos VIP
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                    Concierge
+                  </span>
+                </button>
+              </div>
+
+              {/* Informative Messages per Period & Tier */}
+              {billingPeriod === "yearly" && (
+                <div className="text-center">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 border border-success/30 px-3.5 py-1 text-xs font-semibold text-success">
+                    <Check className="size-3.5" />
+                    Economize 20% ao contratar anualmente com suporte corporativo prioritário.
+                  </span>
+                </div>
+              )}
+              {billingPeriod === "vip" && (
+                <div className="text-center">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-3.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
+                    <Sparkles className="size-3.5 text-amber-500" />
+                    Experiência Executiva VIP para {currentTierData.label} com DPO dedicado, canal direto WhatsApp e sala de crise prioritária.
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Plan Cards Grid */}
+            <div className="grid gap-8 md:grid-cols-3 items-stretch text-left">
+              {activePlans.map((plan) => (
+                <div
+                  key={plan.name}
+                  className={`surface-card rounded-2xl border p-7 flex flex-col justify-between relative transition-all ${
+                    plan.isVip
+                      ? "border-amber-500/60 shadow-xl shadow-amber-500/5 hover:border-amber-500"
+                      : plan.popular
+                        ? "border-primary shadow-xl ring-2 ring-primary/20"
+                        : "border-border/80 hover:border-border"
+                  }`}
+                >
+                  {plan.badge && (
+                    <span
+                      className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                        plan.isVip
+                          ? "bg-gradient-to-r from-amber-500 to-yellow-400 text-black shadow-sm"
+                          : "bg-primary text-primary-foreground shadow-sm"
+                      }`}
+                    >
+                      {plan.badge}
+                    </span>
+                  )}
+                  {plan.savings && (
+                    <span className="absolute -top-3 right-4 rounded-full bg-success px-3 py-0.5 text-[11px] font-bold text-success-foreground uppercase tracking-wider">
+                      {plan.savings}
+                    </span>
+                  )}
+
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-xl font-bold text-foreground">{plan.name}</h3>
+                        {plan.isVip && <Crown className="size-4 text-amber-500 shrink-0" />}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{plan.desc}</p>
+                    </div>
+
+                    {/* Data & Sources Badges */}
+                    <div className="flex flex-wrap items-center gap-2 py-1">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-secondary/60 px-2 py-0.5 text-[11px] font-semibold text-foreground">
+                        <Database className="size-3 text-primary" />
+                        {plan.dataLimit}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-secondary/60 px-2 py-0.5 text-[11px] font-semibold text-foreground">
+                        <Layers className="size-3 text-primary" />
+                        {plan.sourcesLimit}
+                      </span>
+                    </div>
+
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-3xl font-extrabold text-foreground">{plan.price}</span>
+                      <span className="text-xs text-muted-foreground font-medium">{plan.period}</span>
+                    </div>
+
+                    <hr className="border-border/60" />
+
+                    <ul className="space-y-2.5 text-xs text-muted-foreground">
+                      {plan.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2">
+                          <Check
+                            className={`size-4 shrink-0 mt-0.5 ${
+                              plan.isVip ? "text-amber-500 font-bold" : "text-success"
+                            }`}
+                          />
+                          <span className="text-foreground/90">{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-8">
+                    <Button
+                      asChild
+                      variant={plan.isVip ? "default" : plan.popular ? "default" : "outline"}
+                      className={`w-full font-semibold ${
+                        plan.isVip
+                          ? "bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black shadow-md"
+                          : ""
+                      }`}
+                    >
+                      <Link to="/auth">{plan.cta}</Link>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Comparison Matrix Table */}
+            <div className="pt-8">
+              <div className="text-center max-w-2xl mx-auto space-y-2 mb-8">
+                <h3 className="text-2xl font-bold text-foreground">
+                  Comparativo de Recursos para {currentTierData.label}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Limites e capacidades técnicas dimensionados para {currentTierData.volume}.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-border/80 bg-secondary/40 text-muted-foreground font-semibold uppercase tracking-wider">
+                        <th className="py-3.5 px-4">Capacidade / Recurso</th>
+                        <th className="py-3.5 px-4 text-center">Starter</th>
+                        <th className="py-3.5 px-4 text-center text-primary font-bold">Professional</th>
+                        <th className="py-3.5 px-4 text-center text-amber-500 font-bold">VIP Concierge</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/60">
+                      {dynamicComparison.map((row, idx) => (
+                        <tr key={idx} className="hover:bg-secondary/30 transition-colors">
+                          <td className="py-3 px-4 font-medium text-foreground">{row.feature}</td>
+                          <td className="py-3 px-4 text-center text-muted-foreground">{row.starter}</td>
+                          <td className="py-3 px-4 text-center font-semibold text-primary">{row.pro}</td>
+                          <td className="py-3 px-4 text-center font-bold text-amber-500">{row.vip}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
 
-        {/* FAQ SECTION */}
-        <section id="faq" className="border-t border-border/60 bg-secondary/15 py-20">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center space-y-3 mb-12">
+            {/* Guarantees Box */}
+            <div className="rounded-2xl border border-border bg-secondary/30 p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+              <div className="flex items-center gap-3">
+                <div className="flex size-11 items-center justify-center rounded-xl bg-success/15 text-success shrink-0">
+                  <ShieldCheck className="size-6" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-foreground text-sm">Garantia de Adequação por Porte</h4>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Todos os planos contam com período de teste, migração assistida de fontes de dados e cancelamento sem multa.
+                  </p>
+                </div>
+              </div>
+              <Button asChild className="shrink-0 font-semibold shadow-xs">
+                <Link to="/auth">Cadastrar Empresa Agora</Link>
+              </Button>
+            </div>
+          </section>
+        )}
+
+        {/* ABA: DÚVIDAS */}
+        {activeTab === "faq" && (
+          <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 space-y-12">
+            <div className="text-center space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
                 Dúvidas Frequentes
               </h2>
-              <p className="text-3xl font-bold tracking-tight text-foreground">
+              <p className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Perguntas e Respostas sobre o PRISMA ONE
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Tire suas dúvidas sobre implantação, conformidade LGPD, auditoria de IA e planos por porte.
               </p>
             </div>
 
@@ -1122,11 +1838,21 @@ function Landing() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
+
+            <div className="rounded-2xl border border-border/80 bg-secondary/30 p-6 text-center space-y-3">
+              <h4 className="font-bold text-foreground text-base">Ainda precisa de ajuda?</h4>
+              <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                Nossos especialistas em LGPD e Governança de IA estão disponíveis para reuniões técnicas e apresentações sob medida.
+              </p>
+              <Button asChild variant="outline" className="font-semibold">
+                <Link to="/auth">Falar com um Especialista</Link>
+              </Button>
+            </div>
+          </section>
+        )}
 
         {/* CTA BANNER */}
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div
             className="rounded-3xl p-10 sm:p-14 text-center text-primary-foreground space-y-6 shadow-2xl relative overflow-hidden"
             style={{ backgroundImage: "var(--gradient-primary)" }}
@@ -1175,10 +1901,42 @@ function Landing() {
                 Plataforma
               </h3>
               <ul className="space-y-2 text-xs text-muted-foreground">
-                <li><a href="#problema" className="hover:text-foreground">O Problema</a></li>
-                <li><a href="#modulos" className="hover:text-foreground">Módulos</a></li>
-                <li><a href="#como-funciona" className="hover:text-foreground">Como Funciona</a></li>
-                <li><a href="#pricing" className="hover:text-foreground">Planos</a></li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange("problema")}
+                    className="hover:text-foreground text-left"
+                  >
+                    O Problema
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange("modulos")}
+                    className="hover:text-foreground text-left"
+                  >
+                    Módulos
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange("como-funciona")}
+                    className="hover:text-foreground text-left"
+                  >
+                    Como Funciona
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange("planos")}
+                    className="hover:text-foreground font-semibold text-primary text-left"
+                  >
+                    Planos por Porte e Dados
+                  </button>
+                </li>
               </ul>
             </div>
 
